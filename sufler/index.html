@@ -288,7 +288,7 @@ function siteStep(){
     const done = o && (o.product != null || (o.sub && o.sub.length && S.ssel != null));
     h = `<p class="stage">Вопрос ${b.n} из ${n.branches.length} · ${esc(b.topic)}</p><p class="say">${fmt(b.ask)}</p>
       <div class="opts">${b.opts.map((x, i) => `<button class="opt yes ${sel === i ? "sel" : ""}" data-b="${i}">${esc(x.label)}</button>`).join("")}</div>${res}
-      <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span><button class="btn" data-a="toOffer">Хватит вопросов → к предложению</button>${done ? '<button class="btn pri" data-a="nextQ">Следующий вопрос</button>' : ""}</div>`;
+      <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span><button class="btn" data-a="refuse">Отказ / перезвонить</button><button class="btn" data-a="toOffer">Хватит вопросов → к предложению</button>${done ? '<button class="btn pri" data-a="nextQ">Следующий вопрос</button>' : ""}</div>`;
   } else if (st === 4){
     const picks = chosen();
     h = `<p class="stage">4. Предложение · только то, что подошло, и словами клиента</p><h2>${picks.length > 1 ? "Предлагаем два продукта" : "Предлагаем"}</h2>
@@ -305,10 +305,15 @@ function siteStep(){
     const keys = [...new Set(chosen().map(p => p.product))];
     h = `<p class="stage">6. Цена · только того, что предложили, и сразу — что клиент платит сам</p>${keys.map(k => {const p = DATA.site.prices[k]; return `<p class="say">«${esc(p.name)} — ${esc(priceOf(k))}. Из постоянного: ${esc(p.pays.charAt(0).toLowerCase() + p.pays.slice(1))} Оплата 50 на 50: половина до начала, половина после запуска. Как вам?»</p>`}).join("")}${priceTable(keys)}
       ${n.price.cheap ? `<div class="reply">Если дорого:\n${fmt(n.price.cheap)}</div>` : ""}<p class="hint" style="margin-top:14px">${esc(n.price.notes.join("\n"))}</p>${nav()}`;
+  } else if (st === 8 && n.nfcSwitch){
+    const sw = n.nfcSwitch, o = sw.opts[S.sel], hasNfc = DATA.nfc.niches.some(x => x.id === n.id);
+    h = `<p class="stage">Сайт не нужен · мягкий переход на NFC-метку</p><p class="say">${fmt(sw.say)}</p><p class="hint">Что ответили?</p>${optsHtml(sw.opts, S.sel)}${reply(o)}
+      ${sw.hint.length ? `<p class="hint" style="margin-top:14px">${esc(sw.hint.join("\n"))}</p>` : ""}
+      <div class="nav"><button class="btn" data-a="toClose">Назад к закрытию</button><span class="sp"></span>${hasNfc ? '<button class="btn pri" data-a="toNfc">Открыть NFC-скрипт</button>' : ""}<button class="btn" data-a="restart">Новый звонок</button></div>`;
   } else {
     const o = n.close.opts[S.sel];
     h = `<p class="stage">8. Закрытие · конкретная договорённость</p><p class="say">${fmt(n.close.say)}</p><p class="hint">Чем закончилось?</p>${optsHtml(n.close.opts, S.sel)}${reply(o)}
-      <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span><button class="btn" data-a="copy">Скопировать итог звонка</button><button class="btn pri" data-a="restart">Новый звонок</button></div>`;
+      <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span>${n.nfcSwitch ? '<button class="btn" data-a="toSwitch">Сайт не нужен → NFC-метка</button>' : ""}<button class="btn" data-a="copy">Скопировать итог звонка</button><button class="btn pri" data-a="restart">Новый звонок</button></div>`;
   }
   return h;
 }
@@ -352,7 +357,7 @@ function render(){
   else if (S.screen === "niche") v.innerHTML = vNiche();
   else {
     const n = niche(); const total = S.mode === "site" ? SITE_STEPS.length : DATA.nfc.steps.length;
-    const stepIdx = S.mode === "site" ? (S.step >= 7 ? 7 : S.step) : S.step;
+    const stepIdx = S.mode === "site" ? Math.min(S.step, 7) : S.step;
     v.innerHTML = `<div class="call"><div><div class="card ${render.k && v.classList.contains("rise") ? "rise" : ""}">${stageBar(stepIdx, total)}${carryHtml()}${S.mode === "site" ? siteStep() : nfcStep()}</div></div><aside>${sideHtml()}</aside></div>`;
     document.title = (S.mode === "site" ? "Сайты" : "NFC") + " · " + n.title.replace(/:.*/, "");
   }
@@ -362,12 +367,12 @@ function render(){
 function nextQ(n){const nx = n.branches.find(x => x.n > S.b); return nx ? go({b: nx.n, bsel: null, ssel: null, carry: null}) : go({step: 4, carry: null})}
 function curOpts(){
   if (S.mode === "nfc") return DATA.nfc.steps[S.step].opts;
-  const n = niche(); return [n.open.opts, n.hook.opts, n.permit ? n.permit.opts : [], [], [], n.demo.opts, [], n.close.opts][S.step] || [];
+  const n = niche(); return [n.open.opts, n.hook.opts, n.permit ? n.permit.opts : [], [], [], n.demo.opts, [], n.close.opts, n.nfcSwitch ? n.nfcSwitch.opts : []][S.step] || [];
 }
 function pickOpt(i){
   const o = curOpts()[i]; if (!o) return;
   const last = S.mode === "site" ? 7 : DATA.nfc.steps.length - 1;
-  if (S.step === last) return go({sel: i});                         // закрытие: показываем ответ на месте
+  if (S.step >= last) return go({sel: i});                          // закрытие и переход на NFC: ответ на месте
   const r = o.reply || "";
   const m = r.match(/этап\s*(\d)/);
   const sayOnly = /^этап\s*\d\.?$/.test(r.trim());
@@ -428,7 +433,10 @@ document.addEventListener("click", e => {
   if (a === "nextQ") return nextQ(n);
   if (false){const nx = n.branches.find(x => x.n > S.b); return nx ? go({b: nx.n, bsel: null, ssel: null}) : go({step: 4})}
   if (a === "toOffer") return go({step: 4, sel: null});
-  if (a === "refuse") return go({step: S.mode === "site" ? 7 : DATA.nfc.steps.length - 1, sel: null});
+  if (a === "refuse") return go({step: S.mode === "site" ? (n.nfcSwitch ? 8 : 7) : DATA.nfc.steps.length - 1, sel: null});
+  if (a === "toSwitch") return go({step: 8, sel: null});
+  if (a === "toClose") return go({step: 7, sel: null});
+  if (a === "toNfc"){store.set("last", {mode: "nfc", niche: n.id}); return go({mode: "nfc", step: 4, sel: null, carry: null})}
   if (a === "restart") return go({carry: null, step: 0, sel: null, b: 1, bsel: null, ssel: null, picks: [], log: []});
   if (a === "copy" || a === "copyMsg"){
     let txt = DATA.nfc.message[0] || "";
