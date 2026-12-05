@@ -1,0 +1,9 @@
+# Настройки бота заявок для Cloudflare (используются при автоматической выкладке с GitHub).
+name = "stepan-bot"
+main = "worker.js"
+account_id = "523cd89227e0b87fbc3360890b8d8173"
+compatibility_date = "2026-11-07"
+
+# ADMIN_CHAT_ID задан в настройках Worker в Cloudflare: не затирать его при выкладке.
+# Токен бота (BOT_TOKEN) хранится там же как секрет, выкладка его не трогает.
+keep_vars = true

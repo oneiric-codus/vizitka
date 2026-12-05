@@ -1,4 +1,16 @@
-# Бот заявок: настройка за 15 минут
+# Бот заявок
+
+## Как обновлять
+
+Бот выкладывается автоматически: достаточно изменить `worker.js` и отправить изменения в ветку `main`.
+GitHub Actions выложит код в Cloudflare и переподключит бота к Telegram (файл `.github/workflows/deploy-bot.yml`).
+
+Один раз нужно добавить ключ Cloudflare в GitHub:
+
+1. Cloudflare → профиль → **API Tokens** → **Create Token** → шаблон **Edit Cloudflare Workers** → создать и скопировать токен.
+2. GitHub → репозиторий → **Settings → Secrets and variables → Actions → New repository secret**: имя `CLOUDFLARE_API_TOKEN`, значение — скопированный токен.
+
+# Настройка с нуля (уже сделано)
 
 Бот работает бесплатно на Cloudflare Workers (до 100 000 запросов в день). Токен бота хранится там, а не в коде сайта.
 

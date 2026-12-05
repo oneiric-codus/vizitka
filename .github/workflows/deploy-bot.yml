@@ -1,0 +1,35 @@
+# Выкладывает бота заявок в Cloudflare, когда в main меняется папка bot/.
+# Нужен секрет репозитория CLOUDFLARE_API_TOKEN (Settings → Secrets and variables → Actions).
+name: Бот заявок → Cloudflare
+
+on:
+  push:
+    branches: [main]
+    paths: ["bot/**"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Нет ключа Cloudflare
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::Секрет CLOUDFLARE_API_TOKEN не добавлен, бот не выложен."
+
+      - uses: actions/checkout@v6
+        if: env.HAS_TOKEN == 'true'
+
+      - name: Выложить бота
+        if: env.HAS_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: bot
+
+      - name: Переподключить бота к Telegram
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          sleep 5
+          curl -fsS https://stepan-bot.stepansemenuk8880.workers.dev/setup
