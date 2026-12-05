@@ -7,3 +7,6 @@ compatibility_date = "2026-11-07"
 # ADMIN_CHAT_ID задан в настройках Worker в Cloudflare: не затирать его при выкладке.
 # Токен бота (BOT_TOKEN) хранится там же как секрет, выкладка его не трогает.
 keep_vars = true
+
+# Отдельные адреса для предпросмотра версий не нужны.
+preview_urls = false
