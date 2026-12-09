@@ -278,6 +278,7 @@ p,li,dd{text-wrap:pretty}
 .contact{display:grid;grid-template-columns:1fr 1fr;gap:64px;padding:64px;border-radius:40px;background:var(--ink);color:#EFF8FF;position:relative;overflow:hidden}
 .contact .glow{position:absolute;width:560px;height:560px;right:-180px;top:-220px;border-radius:50%;background:radial-gradient(circle,rgba(187,239,31,.26),rgba(187,239,31,0) 65%);pointer-events:none}
 .contact>div,.contact>form{position:relative}
+.cright{display:flex;flex-direction:column;gap:24px}
 .contact .label{color:rgba(239,248,255,.5)}
 .contact h2{margin-top:16px}
 .contact h2 .lm{color:var(--lime)}
@@ -290,6 +291,34 @@ p,li,dd{text-wrap:pretty}
 .clist a:hover b{color:var(--lime)}
 form{display:flex;flex-direction:column;gap:24px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+/* тест перед заявкой */
+.quiz{display:flex;flex-direction:column;gap:24px}
+.qtop{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.qstep{font-size:12px;line-height:16px;letter-spacing:.12em;text-transform:uppercase;color:rgba(239,248,255,.5);font-weight:600}
+.qlink{font:inherit;font-size:14px;line-height:20px;color:rgba(239,248,255,.6);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(239,248,255,.3);cursor:pointer;transition:color .3s var(--soft)}
+.qlink:hover{color:var(--lime)}
+.qbar{height:4px;border-radius:4px;background:rgba(239,248,255,.12);overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--lime);transform-origin:left;transform:scaleX(0);transition:transform .6s var(--ease)}
+.qbody{animation:qin .6s var(--ease)}
+@keyframes qin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.qbody h3{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.qopts{display:grid;gap:8px;margin-top:24px}
+.qopt{font:inherit;text-align:left;font-size:16px;line-height:24px;color:#EFF8FF;background:rgba(239,248,255,.04);border:1.5px solid rgba(239,248,255,.16);border-radius:16px;padding:12px 16px;cursor:pointer;
+  transition:background .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease),transform .5s var(--ease)}
+.qopt:hover{border-color:rgba(239,248,255,.5);transform:translateX(4px)}
+.qopt:active{transform:scale(.98);transition-duration:.2s}
+.qopt.on{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.qopt:focus-visible,.qlink:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.qres .k{font-size:12px;line-height:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);font-weight:600}
+.qres h3{margin-top:8px}
+.qres .pr{display:block;margin-top:4px;font-size:20px;line-height:28px;font-weight:600;color:var(--lime)}
+.qres p{margin-top:16px;color:rgba(239,248,255,.75)}
+.qres .add{margin-top:16px;padding:12px 16px;border-radius:16px;border:1px solid rgba(239,248,255,.16);font-size:14px;line-height:20px;color:rgba(239,248,255,.75)}
+.qres .add b{color:#EFF8FF;font-weight:600}
+.qres .note{margin-top:16px;font-size:12px;line-height:16px;color:rgba(239,248,255,.5)}
+.qres .btn{margin-top:24px}
+.qpick{font-size:14px;line-height:20px;color:rgba(239,248,255,.7);padding:12px 16px;border-radius:16px;background:rgba(187,239,31,.08);border:1px solid rgba(187,239,31,.3)}
+.qpick b{color:var(--lime);font-weight:600}
 .contact label>span,.contact legend{display:block;font-size:12px;line-height:16px;letter-spacing:.12em;text-transform:uppercase;color:rgba(239,248,255,.5);margin-bottom:8px;font-weight:600}
 .contact input,.contact textarea{width:100%;font:inherit;font-size:16px;line-height:24px;color:#EFF8FF;background:transparent;border:0;border-bottom:1.5px solid rgba(239,248,255,.2);
   border-radius:0;padding:8px 0 12px;transition:border-color .6s var(--soft)}
@@ -552,7 +581,15 @@ footer{padding:48px 0 32px}
         <p class="lead">Отвечу, подскажу формат и назову стоимость.</p>
         <div class="clist" id="clist"></div>
       </div>
-      <form id="brief" novalidate>
+      <div class="cright">
+      <div class="quiz" id="quiz">
+        <div class="qtop"><span class="qstep" id="qStep">Подберу, что вам подойдёт</span><button class="qlink" type="button" id="qSkip">Пропустить тест</button></div>
+        <div class="qbar" aria-hidden="true"><i id="qBar"></i></div>
+        <div class="qbody" id="qBody" aria-live="polite"></div>
+        <button class="qlink" type="button" id="qBack" hidden>← Назад</button>
+      </div>
+      <form id="brief" novalidate hidden>
+        <p class="qpick" id="qPick" hidden></p>
         <div class="row2">
           <label for="f-name"><span>Имя</span><input id="f-name" name="name" autocomplete="name" placeholder="Как к вам обращаться"></label>
           <label for="f-niche"><span>Ниша</span><input id="f-niche" name="niche" placeholder="Например, кофейня"></label>
@@ -586,6 +623,7 @@ footer{padding:48px 0 32px}
           <p class="hint">Скопируйте текст и отправьте мне в Telegram.</p>
         </div>
       </form>
+      </div>
     </div>
   </div>
 </section>
@@ -651,6 +689,18 @@ const PRICES = [
   { name: "Бот, который возвращает клиентов", desc: "Зовёт на повторный визит и просит отзыв", cost: "+ 5 000 ₽", month: "к боту для записи", need: "Telegram-бот" },
   { name: "Страница курса и бот", desc: "Продающая страница и бот для учеников", cost: "20 000 ₽", need: "Сайт" },
   { name: "ИИ-ассистент", desc: "Отвечает клиентам круглосуточно и записывает их", cost: "15 000 ₽", month: "+ 3 000 ₽ в месяц", need: "ИИ-ассистент" }
+];
+
+// Тест перед заявкой. q — вопрос на сайте, short — как он подписан в заявке, a — варианты ответа.
+// Если меняешь варианты, проверь функцию quizPick(): она смотрит на номер ответа (0, 1, 2…).
+const QUIZ = [
+  { short: "Записываются", q: "Как к вам сейчас записываются?", a: ["Звонят", "Пишут в мессенджеры", "Через DIKIDI или YCLIENTS", "Пока мало клиентов"] },
+  { short: "Сайт", q: "Есть ли у вас сайт?", a: ["Нет", "Есть, но устарел", "Только соцсети и Карты"] },
+  { short: "Одинаковые вопросы", q: "Часто спрашивают одно и то же: цены, адрес, свободное время?", a: ["Постоянно", "Иногда", "Нет"] },
+  { short: "Не успевает ответить", q: "Бывает, что не успеваете ответить: ночью или когда заняты?", a: ["Часто", "Иногда", "Нет"] },
+  { short: "Не приходят", q: "Клиенты записываются и не приходят?", a: ["Часто", "Бывает", "Нет"] },
+  { short: "Возвращаются", q: "Постоянные клиенты возвращаются сами?", a: ["Да", "Пропадают", "Мало отзывов"] },
+  { short: "Важнее всего", q: "Что сейчас важнее всего?", a: ["Чтобы меня находили", "Чтобы записывались без меня", "Чтобы отвечали за меня", "Продавать курс или обучение"] }
 ];
 
 /* ========================================================= */
@@ -904,6 +954,7 @@ document.querySelectorAll(".faq details").forEach(d => {
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-need]");
   if (!a) return;
+  if (!$("#quiz").hidden) quizDone(true);
   document.querySelectorAll(".needs input").forEach(i => i.checked = i.value === a.dataset.need);
 });
 
@@ -951,6 +1002,70 @@ document.querySelectorAll(".rv, #steps").forEach(el => rvObs.observe(el));
   update();
 })();
 
+/* ---------- тест перед заявкой ---------- */
+const QA = [];            // номера ответов
+let qi = 0, qPicked = null;
+const priceBy = name => PRICES.find(p => p.name === name) || {};
+const costOf = p => "≈ " + p.cost + (p.month ? " " + p.month : "");
+function quizPick(a) {
+  const [rec, , same, busy, noshow, back, goal] = a;
+  let main, why;
+  if (goal === 3) { main = "Страница курса и бот"; why = "Вы хотите продавать курс или обучение: страница расскажет о нём, а бот проведёт учеников."; }
+  else if (goal === 2 || (busy === 0 && same === 0)) { main = "ИИ-ассистент"; why = goal === 2 ? "Вы хотите, чтобы на сообщения отвечали за вас. Ассистент отвечает клиентам круглосуточно и записывает их." : "Вы сказали, что вопросы одни и те же, а ответить часто некогда. Ассистент ответит за вас, даже ночью."; }
+  else if (goal === 1 || noshow === 0) {
+    if (rec === 2) { main = "Мини-приложение в Telegram"; why = "Вы записываете через DIKIDI или YCLIENTS. Своё приложение в Telegram делает то же самое, но без ежемесячной подписки."; }
+    else { main = "Бот для записи"; why = noshow === 0 ? "Вы сказали, что клиенты записываются и не приходят. Бот записывает сам и напоминает о визите накануне." : "Вы хотите, чтобы записывались без вас. Бот принимает запись в Telegram и напоминает о визите накануне."; }
+  }
+  else if (rec === 3 && same === 2 && busy === 2) { main = "Сайт-визитка"; why = "Клиентов пока немного, и сложного не нужно. Визитка покажет, кто вы, услуги и цены, чтобы вас находили."; }
+  else { main = "Сайт с записью"; why = "Чтобы вас находили и сразу записывались: на сайте видно цены и работы, а заявка приходит вам."; }
+  const add = (back === 1 || back === 2) && (main === "Бот для записи" || main === "Мини-приложение в Telegram") ? "Бот, который возвращает клиентов" : null;
+  return { main, why, add };
+}
+function quizShow() {
+  const body = $("#qBody"), total = QUIZ.length;
+  $("#qBar").style.transform = `scaleX(${Math.min(qi, total) / total})`;
+  $("#qBack").hidden = qi === 0;
+  $("#qSkip").hidden = qi >= total;
+  body.style.animation = "none"; body.offsetWidth; body.style.animation = "";
+  if (qi < total) {
+    const q = QUIZ[qi];
+    $("#qStep").textContent = `Вопрос ${qi + 1} из ${total}`;
+    body.innerHTML = `<h3>${esc(q.q)}</h3><div class="qopts">${q.a.map((t, k) => `<button class="qopt${QA[qi] === k ? " on" : ""}" type="button" data-k="${k}">${esc(t)}</button>`).join("")}</div>`;
+    return;
+  }
+  qPicked = quizPick(QA);
+  const m = priceBy(qPicked.main), ad = qPicked.add && priceBy(qPicked.add);
+  $("#qStep").textContent = "Готово";
+  body.innerHTML = `<div class="qres"><span class="k">Вам подойдёт</span><h3>${esc(m.name)}</h3><span class="pr">${esc(costOf(m))}</span><p>${esc(qPicked.why)}</p>` +
+    (ad ? `<div class="add">И ещё: <b>${esc(ad.name.toLowerCase())}</b>, ${esc(ad.cost)} ${esc(ad.month || "")}. Вы сказали, что клиенты пропадают или отзывов мало.</div>` : "") +
+    `<p class="note">Это подсказка. В заявке можно выбрать другое, точную цену назову до начала работы.</p>` +
+    `<button class="btn btn-lime" type="button" id="qGo">Оставить заявку <span class="ic">↗</span></button></div>`;
+}
+function quizDone(skip) {
+  $("#quiz").hidden = true; $("#brief").hidden = false;
+  const pick = $("#qPick");
+  if (skip || !qPicked) { qPicked = null; pick.hidden = true; return; }
+  const needs = new Set([priceBy(qPicked.main).need, qPicked.add && priceBy(qPicked.add).need].filter(Boolean));
+  document.querySelectorAll(".needs input").forEach(i => i.checked = needs.has(i.value));
+  pick.innerHTML = `Подобрано по тесту: <b>${esc(qPicked.main)}${qPicked.add ? " + " + esc(qPicked.add.toLowerCase()) : ""}</b>. <button class="qlink" type="button" id="qAgain">Пройти заново</button>`;
+  pick.hidden = false;
+  $("#f-name").focus({ preventScroll: true });
+}
+function quizStart() { QA.length = 0; qi = 0; qPicked = null; $("#brief").hidden = true; $("#quiz").hidden = false; quizShow(); }
+$("#qBody").addEventListener("click", e => {
+  const o = e.target.closest(".qopt");
+  if (o) {
+    QA[qi] = +o.dataset.k;
+    $("#qBody").querySelectorAll(".qopt").forEach(b => b.classList.toggle("on", b === o));
+    setTimeout(() => { qi++; quizShow(); }, reduce ? 0 : 280);
+  }
+  if (e.target.closest("#qGo")) quizDone(false);
+});
+$("#qBack").addEventListener("click", () => { if (qi > 0) { qi--; quizShow(); } });
+$("#qSkip").addEventListener("click", () => quizDone(true));
+$("#qPick").addEventListener("click", e => { if (e.target.closest("#qAgain")) quizStart(); });
+quizShow();
+
 /* ---------- заявка ---------- */
 let briefText = "";
 const showErr = t => { const el = $("#ferr"); el.textContent = t; el.hidden = !t; };
@@ -965,7 +1080,9 @@ $("#brief").addEventListener("submit", async e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
   const needs = [...document.querySelectorAll(".needs input:checked")].map(i => i.value);
-  const data = { name: v("#f-name"), niche: v("#f-niche"), needs, contact: v("#f-contact"), msg: v("#f-msg"), website: v("#f-website") };
+  const quiz = qPicked ? QUIZ.map((q, k) => ({ q: q.short, a: q.a[QA[k]] })) : [];
+  const pick = qPicked ? qPicked.main + (qPicked.add ? " + " + qPicked.add.toLowerCase() : "") : "";
+  const data = { name: v("#f-name"), niche: v("#f-niche"), needs, contact: v("#f-contact"), msg: v("#f-msg"), website: v("#f-website"), quiz, pick };
   if (!data.contact) {
     showErr("Укажите, как с вами связаться: Telegram, телефон или почту.");
     $("#f-contact").classList.add("bad"); $("#f-contact").focus(); return;
@@ -977,7 +1094,9 @@ $("#brief").addEventListener("submit", async e => {
     data.niche && `Ниша: ${data.niche}`,
     needs.length && `Нужно: ${needs.join(", ")}`,
     data.msg && `Задача: ${data.msg}`,
-    `Связь: ${data.contact}`
+    `Связь: ${data.contact}`,
+    quiz.length && "\nОтветы на тест:\n" + quiz.map(x => `${x.q}: ${x.a}`).join("\n"),
+    pick && `Подобрано: ${pick}`
   ].filter(Boolean).join("\n");
 
   if (!LEAD_ENDPOINT) { showManual(false); return; }

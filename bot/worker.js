@@ -83,6 +83,11 @@ async function handleLead(req, env) {
   if (!contact) return json({ ok: false, error: "contact" }, 400, cors);
 
   const needs = Array.isArray(d.needs) ? d.needs.filter((x) => SERVICES.includes(x)) : [];
+  // Ответы на тест с сайта: короткая подпись вопроса и выбранный ответ.
+  const quiz = Array.isArray(d.quiz)
+    ? d.quiz.slice(0, 10).filter((x) => x && x.q && x.a).map((x) => `• ${esc(cut(x.q, 60))}: ${esc(cut(x.a, 120))}`)
+    : [];
+  const pick = cut(d.pick, 200);
   const lines = [
     "🆕 <b>Заявка с сайта</b>",
     "",
@@ -91,6 +96,8 @@ async function handleLead(req, env) {
     needs.length && `🧩 <b>Нужно:</b> ${esc(needs.join(", "))}`,
     `📞 <b>Связь:</b> ${esc(contact)}`,
     d.msg && `\n💬 ${esc(cut(d.msg, 2000))}`,
+    quiz.length && `\n📋 <b>Тест:</b>\n${quiz.join("\n")}`,
+    pick && `💡 <b>Подобрал:</b> ${esc(pick)}`,
   ].filter(Boolean);
 
   const r = await tg(env, "sendMessage", {
