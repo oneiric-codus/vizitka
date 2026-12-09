@@ -13,7 +13,7 @@ html,body{margin:0}
 .g2{width:800px;height:800px;left:-360px;bottom:-520px}
 .light .glow{background:radial-gradient(circle,rgba(187,239,31,.5),rgba(187,239,31,0) 65%)}
 .dark .glow{background:radial-gradient(circle,rgba(187,239,31,.28),rgba(187,239,31,0) 65%)}
-.mark{position:relative;display:flex;align-items:center;font-size:250px;line-height:.8;font-weight:800;letter-spacing:-.04em}
+.mark{position:relative;display:flex;align-items:center;font-size:330px;line-height:.8;font-weight:800;letter-spacing:-.04em}
 .ch{display:inline-block;padding:.06em 0}
 .slash{position:relative;display:inline-block;width:.46em;height:.82em;margin:0 .03em;perspective:1600px}
 .s3{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-38deg) rotateX(6deg)}
@@ -32,8 +32,6 @@ h1 .hl{display:inline-block;line-height:68px;background:#BBEF1F;color:#0D0303;pa
 </style></head><body>
 <div class="cv" id="cv"><span class="glow g1"></span><span class="glow g2"></span>
   <div class="mark"><span class="ch">С</span><span class="slash"><span class="s3" id="s3"></span></span><span class="ch">С</span></div>
-  <h1>Сайты и боты, через которые<br>клиенты записываются <span class="hl">сами</span></h1>
-  <div class="chips"><span class="chip"><i>●</i>Сайты</span><span class="chip"><i>●</i>Боты для записи</span><span class="chip"><i>●</i>Мини-приложения</span><span class="chip"><i>●</i>ИИ-ассистенты</span></div>
 </div>
 <script>
 document.getElementById("cv").classList.add(location.search.slice(1) || "light");
