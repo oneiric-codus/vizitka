@@ -1,53 +1,52 @@
 <!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&display=block">
+<!-- Обложка ВК 1920×768 в палитре сайта. Вариант выбирается адресом: vk-cover.html?light или ?dark.
+     Отрисовка: Chrome без окна, окно 1920×768, скриншот страницы. Светлая сохраняется как vk-cover.png:
+     она же картинка ссылки на сайт (og:image). Тёмная — vk-cover-dark.png. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;800&display=block">
 <style>
 html,body{margin:0}
-.cv{width:1920px;height:768px;position:relative;overflow:hidden;color:#101218;
-  background:radial-gradient(circle at 34% 26%, #ffffff 0, #F3F4F7 46%, #E4E7EF 100%)}
-.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(16,18,24,.07) 1.4px, transparent 1.6px);background-size:30px 30px;
-  -webkit-mask-image:radial-gradient(ellipse at 50% 50%, #000 0, transparent 75%);mask-image:radial-gradient(ellipse at 50% 50%, #000 0, transparent 75%)}
-.orb{position:absolute;border-radius:50%}
-.silver{background:radial-gradient(circle at 32% 28%, #fff 0, #eef0f4 14%, #c3c8d2 42%, #8d93a2 66%, #b9bec9 84%, #eceef2 100%);box-shadow:0 60px 120px -50px rgba(30,34,50,.4)}
-.blue{background:radial-gradient(circle at 32% 28%, #e9ebff 0, #9aa2ff 20%, #4c58ea 48%, #1f2aa8 78%, #6c76f0 100%);box-shadow:0 50px 100px -40px rgba(31,42,168,.5)}
-.o1{width:620px;height:620px;right:-140px;top:-230px}
-.o2{width:300px;height:300px;left:150px;bottom:-120px}
-.o3{width:96px;height:96px;left:470px;top:120px}
-.disk{position:absolute;border-radius:50%;backdrop-filter:blur(10px) saturate(1.5);
-  background:radial-gradient(circle at 30% 24%, rgba(255,255,255,.85) 0, rgba(255,255,255,.22) 38%, rgba(214,218,228,.22) 72%, rgba(255,255,255,.45) 100%);
-  border:2px solid rgba(255,255,255,.95);box-shadow:inset -18px -24px 46px rgba(110,118,138,.28), inset 12px 14px 30px rgba(255,255,255,.85), 0 40px 70px -30px rgba(20,24,44,.35)}
-.tint{background:radial-gradient(circle at 30% 24%, rgba(255,255,255,.85) 0, rgba(140,150,255,.22) 40%, rgba(44,56,216,.22) 80%, rgba(255,255,255,.4) 100%)}
-.d1{width:190px;height:190px;left:1540px;top:330px}
-.d2{width:110px;height:110px;left:640px;top:268px}
-.mid{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-bottom:0}
-.eb{font:500 20px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#464B58}
-.eb b{color:#2C38D8;font-weight:500}
-h1{margin:0;font:500 98px/0.92 "Unbounded",sans-serif;text-transform:uppercase;letter-spacing:-.035em;text-align:center;position:relative;z-index:1}
-h1 em{font:italic 500 1.14em "Cormorant Garamond",serif;text-transform:none;color:#2C38D8;letter-spacing:-.02em}
-h1 i{font-style:normal;color:#2C38D8}
-.chips{display:flex;gap:14px;position:relative;z-index:2}
-.chip{font:500 19px "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase;padding:14px 22px;border-radius:999px;
-  background:rgba(255,255,255,.6);border:2px solid rgba(255,255,255,.95);backdrop-filter:blur(16px) saturate(160%);
-  box-shadow:inset 0 2px 0 #fff, 0 24px 50px -26px rgba(22,26,48,.35);color:#101218}
-.chip.acc{background:#101218;color:#fff;border-color:#101218}
-.callout{position:absolute;display:flex;align-items:center;gap:14px;font:500 17px "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase}
-.callout .box{border:2px solid #2C38D8;background:rgba(255,255,255,.8);padding:10px 14px;border-radius:8px;line-height:1.35}
-.callout small{display:block;color:#2C38D8;font-size:15px}
-.ln{width:80px;height:2px;background:#2C38D8;position:relative}
-.ln::after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;background:#2C38D8}
-.c1{left:110px;top:470px;flex-direction:row-reverse}
-.c1 .ln::after{right:auto;left:-4px}
-.c2{right:120px;top:150px}
-.logo{position:absolute;right:120px;top:78px;display:none}
+.cv{width:1920px;height:768px;position:relative;overflow:hidden;font-family:"Manrope";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
+.light{background:#EFF8FF;color:#0D0303}
+.dark{background:#0D0303;color:#EFF8FF}
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+.g1{width:1100px;height:1100px;right:-380px;top:-560px}
+.g2{width:800px;height:800px;left:-360px;bottom:-520px}
+.light .glow{background:radial-gradient(circle,rgba(187,239,31,.5),rgba(187,239,31,0) 65%)}
+.dark .glow{background:radial-gradient(circle,rgba(187,239,31,.28),rgba(187,239,31,0) 65%)}
+.mark{position:relative;display:flex;align-items:center;font-size:250px;line-height:.8;font-weight:800;letter-spacing:-.04em}
+.ch{display:inline-block;padding:.06em 0}
+.slash{position:relative;display:inline-block;width:.46em;height:.82em;margin:0 .03em;perspective:1600px}
+.s3{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-38deg) rotateX(6deg)}
+.face{position:absolute;left:0;top:0;display:block}
+.light .fr,.light .bk{background:linear-gradient(140deg,#3A1A1A 0%,#0D0303 55%)}
+.light .sd{background:#BBEF1F}.light .s0,.light .s2{background:#93C40F}
+.dark .fr,.dark .bk{background:linear-gradient(140deg,#D8FF5A 0%,#BBEF1F 60%)}
+.dark .sd{background:#5A7C06}.dark .s0,.dark .s2{background:#76A00A}
+h1{position:relative;margin:0;font-size:60px;line-height:80px;font-weight:600;letter-spacing:-.03em;text-align:center}
+h1 .hl{display:inline-block;line-height:68px;background:#BBEF1F;color:#0D0303;padding:0 14px 4px;border-radius:12px}
+.chips{position:relative;display:flex;gap:12px}
+.chip{font-size:22px;line-height:28px;font-weight:600;padding:12px 24px;border-radius:999px}
+.light .chip{background:#FFFFFF;box-shadow:0 1px 0 rgba(13,3,3,.06)}
+.dark .chip{border:1.5px solid rgba(239,248,255,.22);color:rgba(239,248,255,.85)}
+.chip i{font-style:normal;color:#FF0055;margin-right:10px}
 </style></head><body>
-<div class="cv" id="cv">
-  <div class="dots"></div>
-  <div class="orb silver" style="width:640px;height:640px;right:-150px;top:-260px"></div>
-  <div class="orb blue" style="width:330px;height:330px;left:-90px;bottom:-140px"></div>
-  <div class="orb blue" style="width:250px;height:250px;left:700px;top:300px"></div>
-  <div class="orb silver" style="width:150px;height:150px;left:1240px;top:470px"></div>
-  <div class="orb silver" style="width:90px;height:90px;left:420px;top:110px"></div>
-  <div class="disk" style="width:300px;height:300px;left:820px;top:150px"></div>
-  <div class="disk tint" style="width:150px;height:150px;left:250px;top:430px"></div>
-  <div class="disk" style="width:190px;height:190px;left:1440px;top:250px"></div>
+<div class="cv" id="cv"><span class="glow g1"></span><span class="glow g2"></span>
+  <div class="mark"><span class="ch">С</span><span class="slash"><span class="s3" id="s3"></span></span><span class="ch">С</span></div>
+  <h1>Сайты и боты, через которые<br>клиенты записываются <span class="hl">сами</span></h1>
+  <div class="chips"><span class="chip"><i>●</i>Сайты</span><span class="chip"><i>●</i>Боты для записи</span><span class="chip"><i>●</i>Мини-приложения</span><span class="chip"><i>●</i>ИИ-ассистенты</span></div>
 </div>
+<script>
+document.getElementById("cv").classList.add(location.search.slice(1) || "light");
+// та же несимметричная призма, что на сайте (buildSlash в index.html)
+const el = document.getElementById("s3"), W = el.offsetWidth, H = el.offsetHeight, T = W * 0.32;
+const P = [[0.62, 0.05], [1, 0], [0.38, 1], [0, 1]].map(([x, y]) => [x * W, y * H]);
+const poly = P.map(([x, y]) => `${x}px ${y}px`).join(",");
+let h = `<i class="face bk" style="width:${W}px;height:${H}px;clip-path:polygon(${poly});transform:translateZ(${-T / 2}px)"></i>`;
+for (let k = 0; k < 4; k++) {
+  const [x1, y1] = P[k], [x2, y2] = P[(k + 1) % 4], len = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1);
+  h += `<i class="face sd s${k}" style="width:${len + 1}px;height:${T}px;left:${(x1 + x2) / 2 - (len + 1) / 2}px;top:${(y1 + y2) / 2 - T / 2}px;transform:rotateZ(${a}rad) rotateX(90deg)"></i>`;
+}
+h += `<i class="face fr" style="width:${W}px;height:${H}px;clip-path:polygon(${poly});transform:translateZ(${T / 2}px)"></i>`;
+el.innerHTML = h;
+</script>
 </body></html>

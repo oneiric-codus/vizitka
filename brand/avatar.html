@@ -1,22 +1,41 @@
 <!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&display=block">
+<!-- Аватарки С/С в палитре сайта. Вариант выбирается адресом: avatar.html?light или ?dark.
+     Отрисовка: Chrome без окна, окно 1024×1024, скриншот страницы. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&display=block">
 <style>
 html,body{margin:0}
-.av{width:1024px;height:1024px;position:relative;overflow:hidden;display:grid;place-items:center;font-family:"Unbounded";font-weight:700}
-.light{background:radial-gradient(circle at 30% 22%, #ffffff 0, #F3F4F7 45%, #E4E7EF 100%)}
-.dark{background:radial-gradient(circle at 30% 22%, #23262F 0, #101218 60%, #07080B 100%)}
-.orb{position:absolute;border-radius:50%}
-.o1{width:520px;height:520px;right:-60px;top:-80px;background:radial-gradient(circle at 32% 28%, #fff 0, #eef0f4 14%, #c3c8d2 42%, #8d93a2 66%, #b9bec9 84%, #eceef2 100%);opacity:.9}
-.o2{width:300px;height:300px;left:30px;bottom:70px;background:radial-gradient(circle at 32% 28%, #e9ebff 0, #9aa2ff 20%, #4c58ea 48%, #1f2aa8 78%, #6c76f0 100%)}
-.dark .o1{opacity:.35}
-.pill{position:relative;display:flex;align-items:center;justify-content:center;gap:34px;width:640px;height:300px;border-radius:999px;
-  background:rgba(255,255,255,.55);backdrop-filter:blur(30px) saturate(170%);
-  border:3px solid rgba(255,255,255,.95);
-  box-shadow:inset 0 3px 0 #fff, 0 60px 120px -50px rgba(22,26,48,.45);font-size:150px;letter-spacing:.02em;color:#101218}
-.dark .pill{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);box-shadow:inset 0 2px 0 rgba(255,255,255,.2), 0 60px 120px -50px rgba(0,0,0,.8);color:#fff}
-.pill i{font-style:normal;color:#2C38D8}
-.dark .pill i{color:#7C86FF}
+.av{width:1024px;height:1024px;position:relative;overflow:hidden;display:grid;place-items:center;font-family:"Manrope";font-weight:800}
+.light{background:#EFF8FF;color:#0D0303}
+.dark{background:#0D0303;color:#EFF8FF}
+.glow{position:absolute;width:900px;height:900px;border-radius:50%;right:-360px;top:-400px;pointer-events:none}
+.light .glow{background:radial-gradient(circle,rgba(187,239,31,.45),rgba(187,239,31,0) 65%)}
+.dark .glow{background:radial-gradient(circle,rgba(187,239,31,.3),rgba(187,239,31,0) 65%)}
+.mark{position:relative;display:flex;align-items:center;font-size:420px;line-height:.8;letter-spacing:-.04em}
+.ch{display:inline-block;padding:.06em 0}
+.slash{position:relative;display:inline-block;width:.46em;height:.82em;margin:0 .03em;perspective:1600px}
+.s3{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-38deg) rotateX(6deg)}
+.face{position:absolute;left:0;top:0;display:block}
+.light .fr,.light .bk{background:linear-gradient(140deg,#3A1A1A 0%,#0D0303 55%)}
+.light .sd{background:#BBEF1F}.light .s0,.light .s2{background:#93C40F}
+.dark .fr,.dark .bk{background:linear-gradient(140deg,#D8FF5A 0%,#BBEF1F 60%)}
+.dark .sd{background:#5A7C06}.dark .s0,.dark .s2{background:#76A00A}
 </style></head><body>
-<div class="av light" id="light"><div class="orb o1"></div><div class="orb o2"></div><div class="pill">С<i>/</i>С</div></div>
-<div class="av dark" id="dark"><div class="orb o1"></div><div class="orb o2"></div><div class="pill">С<i>/</i>С</div></div>
+<div class="av" id="av"><span class="glow"></span>
+  <div class="mark"><span class="ch">С</span><span class="slash"><span class="s3" id="s3"></span></span><span class="ch">С</span></div>
+</div>
+<script>
+const v = (location.search.slice(1) || "light");
+document.getElementById("av").classList.add(v);
+// та же несимметричная призма, что на сайте (buildSlash в index.html)
+const el = document.getElementById("s3"), W = el.offsetWidth, H = el.offsetHeight, T = W * 0.32;
+const P = [[0.62, 0.05], [1, 0], [0.38, 1], [0, 1]].map(([x, y]) => [x * W, y * H]);
+const poly = P.map(([x, y]) => `${x}px ${y}px`).join(",");
+let h = `<i class="face bk" style="width:${W}px;height:${H}px;clip-path:polygon(${poly});transform:translateZ(${-T / 2}px)"></i>`;
+for (let k = 0; k < 4; k++) {
+  const [x1, y1] = P[k], [x2, y2] = P[(k + 1) % 4], len = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1);
+  h += `<i class="face sd s${k}" style="width:${len + 1}px;height:${T}px;left:${(x1 + x2) / 2 - (len + 1) / 2}px;top:${(y1 + y2) / 2 - T / 2}px;transform:rotateZ(${a}rad) rotateX(90deg)"></i>`;
+}
+h += `<i class="face fr" style="width:${W}px;height:${H}px;clip-path:polygon(${poly});transform:translateZ(${T / 2}px)"></i>`;
+el.innerHTML = h;
+</script>
 </body></html>
