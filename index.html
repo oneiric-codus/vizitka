@@ -4,13 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EFF8FF">
-<title>Степан Семенюк — сайты и боты, через которые клиенты записываются сами</title>
-<meta name="description" content="Сайты, Telegram-боты для записи и ИИ-ассистенты для малого бизнеса. Работы, цены от 8 000 ₽ и заявка в один клик.">
+<title>Сайты и боты для записи клиентов — Степан Семенюк</title>
+<meta name="description" content="Сайты, Telegram-боты для записи и мини-приложения для бизнеса: клиенты записываются сами, заявки приходят вам в Telegram. Бесплатный пример под ваш бизнес.">
+<link rel="canonical" href="https://oneiric-codus.github.io/vizitka/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Степан Семенюк — сайты и боты для записи клиентов">
-<meta property="og:description" content="Сайты, Telegram-боты для записи и ИИ-ассистенты. Работы, цены и заявка.">
-<meta property="og:image" content="https://oneiric-codus.github.io/vizitka/brand/vk-cover.png">
+<meta property="og:description" content="Сайты, боты для записи и мини-приложения в Telegram. Работы, цены и бесплатный пример под ваш бизнес.">
+<meta property="og:url" content="https://oneiric-codus.github.io/vizitka/">
+<meta property="og:site_name" content="Степан Семенюк">
+<meta property="og:image" content="https://oneiric-codus.github.io/vizitka/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="С/С — сайты и боты, через которые клиенты записываются сами">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Степан Семенюк — сайты и боты для бизнеса","url":"https://oneiric-codus.github.io/vizitka/","image":"https://oneiric-codus.github.io/vizitka/brand/og.jpg","telephone":"+7 902 830-69-36","description":"Сайты, Telegram-боты для записи и мини-приложения для бизнеса.","sameAs":["https://t.me/eternal_larp","https://vk.ru/id754104264"]}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
 <link rel="apple-touch-icon" href="brand/favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,6 +89,8 @@ p,li,dd{text-wrap:pretty}
 .link:active{opacity:.6;transition:opacity .15s}
 
 /* ── Заставка: тёмная, роза горит, потом открывается светлый сайт ── */
+.sticky-cta{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #intro{position:fixed;inset:0;z-index:300;background:#0D0303;transition:opacity .9s var(--ease),visibility .9s}
 #intro.gone{opacity:0;visibility:hidden;pointer-events:none}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -208,15 +218,36 @@ p,li,dd{text-wrap:pretty}
 .work .meta{display:flex;justify-content:space-between;align-items:center;padding:0 12px}
 .work .go{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);transition:background-color .6s var(--soft),transform .9s var(--spring)}
 .work:hover .go{background:var(--lime);transform:rotate(45deg)}
+.work .txt{display:flex;flex-direction:column;gap:12px}
+.work .thumb,.collage{display:none}
+.work .pr{color:var(--ink-3);font-size:14px;line-height:20px}
+.work .done{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}
+.work .done li{padding:4px 10px;border-radius:999px;background:var(--bg);font-size:12px;line-height:16px;font-weight:600}
+.work .res{color:var(--ink)!important;font-weight:600}
 .work h3{padding:0 12px;margin-top:-8px}
 .work p{padding:0 12px;color:var(--ink-2);max-width:500px;margin-top:-8px}
 
 /* ── Слоган ── */
-.tagline{padding:64px 0 128px}
-.tagline p{max-width:1000px;font-size:48px;line-height:56px;font-weight:700;letter-spacing:-.04em}
-.tagline .w{color:rgba(13,3,3,.16);transition:color .6s var(--ease)}
-.tagline .w.on{color:var(--ink)}
-.tagline .w.ac.on{color:var(--pink)}
+.help{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.hcard{display:flex;flex-direction:column;gap:12px;padding:28px 24px;border-radius:24px;background:var(--card);border:1px solid var(--line);
+  opacity:0;transform:translateY(32px);transition:opacity .8s var(--ease),transform .8s var(--ease),background-color .5s var(--soft),color .5s var(--soft)}
+.help.in .hcard{opacity:1;transform:none}
+.help.in .hcard:nth-child(2){transition-delay:.08s,.08s,0s,0s}.help.in .hcard:nth-child(3){transition-delay:.16s,.16s,0s,0s}.help.in .hcard:nth-child(4){transition-delay:.24s,.24s,0s,0s}
+.hcard:hover{background:var(--ink);color:var(--bg);transition-delay:0s}
+.hcard i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--ink);font-size:14px;font-weight:800}
+.hcard b{font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.02em}
+.hcard span{font-size:14px;line-height:20px;color:var(--ink-2)}
+.hcard:hover span{color:rgba(239,248,255,.7)}
+.pnote{margin-top:24px;font-size:16px;line-height:24px;font-weight:600}
+.pick{display:flex;align-items:center;gap:16px;margin-top:32px;padding:20px 24px;border-radius:24px;background:var(--ink);color:var(--bg);max-width:560px;transition:transform .6s var(--ease)}
+.pick:hover{transform:translateY(-4px)}
+.pick:active{transform:scale(.98);transition-duration:.2s}
+.pick .q{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--ink);font-size:24px;font-weight:800}
+.pick b{display:block;font-size:18px;line-height:28px;font-weight:700}
+.pick small{display:block;font-size:14px;line-height:20px;color:rgba(239,248,255,.65)}
+.pick .ic{margin-left:auto;color:var(--lime);font-size:20px}
+.own{margin-top:32px;max-width:760px;padding:16px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:16px;line-height:24px;color:var(--ink-2)}
+.own b{color:var(--ink)}
 
 /* ── Цены ── */
 .plist{border-top:1px solid var(--line-2)}
@@ -230,7 +261,7 @@ p,li,dd{text-wrap:pretty}
 .prow:hover .nm{transform:translateX(12px)}
 .prow .ds{color:var(--ink-2);font-size:14px;line-height:20px}
 .prow .cost{font-size:24px;line-height:32px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;text-align:right}
-.prow .cost .ot{font-style:normal;font-weight:600;color:var(--ink-3);margin-right:2px;letter-spacing:0}
+.prow .cost .ot{font-style:normal;font-weight:600;color:var(--ink-3);margin-right:4px;letter-spacing:0}
 .prow .cost small{display:block;font-size:12px;line-height:16px;color:var(--pink);font-weight:600;letter-spacing:0}
 .prow .go{justify-self:end;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);transition:transform .9s var(--spring),background-color .5s var(--soft),border-color .5s var(--soft),color .5s var(--soft)}
 .prow:hover .go{background:var(--ink);border-color:var(--ink);color:var(--lime);transform:rotate(45deg)}
@@ -292,6 +323,24 @@ p,li,dd{text-wrap:pretty}
 .clist a:hover b{color:var(--lime)}
 form{display:flex;flex-direction:column;gap:24px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+/* кнопка теста и согласие */
+.qopen{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:#EFF8FF;padding:16px 20px;border-radius:20px;cursor:pointer;
+  background:rgba(187,239,31,.1);border:1.5px solid var(--lime);transition:background-color .5s var(--soft),transform .6s var(--ease)}
+.qopen:hover{background:rgba(187,239,31,.18);transform:translateY(-2px)}
+.qopen:active{transform:scale(.98);transition-duration:.2s}
+.qopen:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.qopen .q{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--ink);font-size:22px;font-weight:800}
+.qopen b{display:block;font-size:16px;line-height:24px;font-weight:700}
+.qopen small{display:block;font-size:14px;line-height:20px;color:rgba(239,248,255,.65)}
+.qopen .ic{margin-left:auto;color:var(--lime)}
+.contact label.agree{display:flex;gap:12px;align-items:flex-start;cursor:pointer;position:relative}
+.agree input{position:absolute;opacity:0;width:22px;height:22px;margin:0}
+.agree i{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(239,248,255,.4);display:grid;place-items:center;transition:background-color .3s var(--soft),border-color .3s var(--soft)}
+.agree input:checked+i{background:var(--lime);border-color:var(--lime)}
+.agree input:checked+i::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;margin-top:-3px}
+.agree input:focus-visible+i{outline:2px solid var(--lime);outline-offset:3px}
+.agree em{font-style:normal;font-size:14px;line-height:20px;color:rgba(239,248,255,.7)}
+.agree a{color:var(--lime);text-decoration:underline;text-underline-offset:3px}
 /* тест перед заявкой */
 .quiz{display:flex;flex-direction:column;gap:24px}
 .qtop{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
@@ -409,13 +458,35 @@ footer{padding:48px 0 32px}
   .orbit{height:480px}
   .orb.desk .ph{width:118px;border-radius:8px}
   .orb.mob .ph{width:48px;border-radius:8px}
-  .works{grid-template-columns:1fr;gap:20px;margin-top:32px}
-  .work{border-radius:24px;padding:12px 12px 24px}
-  .work .pic{border-radius:16px}
-  .work .meta,.work h3,.work p{padding:0 8px}
-  .tagline{padding:32px 0 80px}
-  .tagline p{font-size:30px;line-height:36px}
-  .prow{gap:12px;padding:20px 8px}
+  .orbit{display:none}
+  .collage{display:block;position:relative;height:300px;margin:0 calc(var(--pad) * -1)}
+  .collage b{position:absolute;left:var(--pad);top:0;font-size:36px;line-height:40px;font-weight:800;letter-spacing:-.04em;z-index:5}
+  .collage sup{font-size:14px;color:var(--pink);margin-left:4px}
+  .collage img{position:absolute;bottom:8px;width:112px;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;border:3px solid var(--ink);box-shadow:0 20px 40px rgba(13,3,3,.2);
+    opacity:0;translate:0 40px;transition:opacity .8s var(--ease),translate .9s var(--ease)}
+  .collage.in img{opacity:1;translate:0 0}
+  .collage img:nth-of-type(1){left:6%;rotate:-10deg;bottom:16px}
+  .collage img:nth-of-type(2){left:28%;rotate:-3deg;bottom:40px;z-index:2;transition-delay:.08s}
+  .collage img:nth-of-type(3){left:50%;rotate:4deg;bottom:28px;z-index:3;transition-delay:.16s}
+  .collage img:nth-of-type(4){left:71%;rotate:11deg;bottom:12px;transition-delay:.24s}
+  .works{grid-template-columns:1fr;gap:12px;margin-top:16px}
+  .work{flex-direction:row;align-items:flex-start;gap:14px;border-radius:20px;padding:12px}
+  .work .pic{display:none}
+  .work .thumb{display:block;flex:none;width:88px;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:12px;border:2px solid var(--ink)}
+  .work .txt{gap:8px;min-width:0}
+  .work .meta,.work h3,.work p,.work .done{padding:0}
+  .work h3{margin-top:0;font-size:18px;line-height:24px}
+  .work .meta .label{font-size:11px;letter-spacing:.08em}
+  .work .go{width:32px;height:32px}
+  .work .pr{font-size:13px;line-height:18px}
+  .work .res{font-size:14px;line-height:20px;margin-top:0}
+  .work .done li{font-size:11px;padding:3px 8px}
+  .help{grid-template-columns:1fr 1fr;gap:12px}
+  .hcard{padding:20px 16px;border-radius:20px;gap:10px}
+  .hcard b{font-size:16px;line-height:22px}
+  .hcard span{font-size:13px;line-height:18px}
+  .pick{padding:16px;gap:12px}
+      .prow{gap:12px;padding:20px 8px}
   .prow .nm{font-size:16px;line-height:24px}
   .prow .cost{font-size:16px;line-height:24px}
   .prow .go{width:32px;height:32px}
@@ -429,21 +500,24 @@ footer{padding:48px 0 32px}
   .contact{padding:32px 20px;border-radius:28px;gap:48px}
   .row2{grid-template-columns:1fr}
   #intro .skip-intro{right:16px;bottom:16px}
+  .sticky-cta{display:flex;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;justify-content:center;min-height:56px;font-size:18px;
+    box-shadow:0 16px 40px rgba(13,3,3,.25);transition:opacity .5s var(--ease),translate .6s var(--ease)}
+  .sticky-cta.away{opacity:0;translate:0 24px;pointer-events:none}
+  footer{padding-bottom:96px}
 }
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .rv,.hero-in,.mark .ch,.slash,.step{transform:none!important;transition:opacity .4s linear!important}
+  .rv,.hero-in,.mark .ch,.slash,.step,.hcard{transform:none!important;transition:opacity .4s linear!important}
   .split .wd>span{transform:none!important}
   .sl-3d,.status i{animation:none}
-  .tagline .w{color:var(--ink)}
-}
+  }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
 
-<!-- Заставка: роза из букв «С». Показывается при первом заходе. -->
+<!-- Заставка: роза из букв «С». Показывается по кнопке в подвале или по адресу с ?rose. -->
 <div id="intro" hidden>
   <canvas id="rose" aria-hidden="true"></canvas>
   <button class="skip-intro" type="button" id="skipIntro">Пропустить</button>
@@ -468,7 +542,7 @@ footer{padding:48px 0 32px}
 <section class="hero" id="top">
   <div class="wrap">
     <div class="hero-top hero-in">
-      <p>Степан Семенюк. Сайты, Telegram-боты и ИИ-ассистенты для малого бизнеса</p>
+      <p>Степан Семенюк. Сайты, Telegram-боты и мини-приложения для бизнеса</p>
       <span class="status"><i></i>Принимаю заявки</span>
     </div>
 
@@ -491,8 +565,26 @@ footer{padding:48px 0 32px}
 
     <div class="stats hero-in d3">
       <div><b><span class="count" data-to="4">4</span> <span class="js-word">проекта</span></b><span>разные ниши</span></div>
-      <div><b>≈ <span class="count" data-to="8000">8 000</span> ₽</b><span>визитка</span></div>
+      <div><b>Бесплатно</b><span>пример для вас</span></div>
       <div><b>от <span class="count" data-to="2">2</span> дней</b><span>срок</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ЧЕМ ПОМОГУ -->
+<section class="sec" id="help" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv">
+      <div>
+        <span class="label"><span class="n">01</span>Чем помогу</span>
+        <h2 class="heading-2 split">Что получит ваш бизнес</h2>
+      </div>
+    </div>
+    <div class="help" id="helpList">
+      <div class="hcard"><i aria-hidden="true">01</i><b>Клиенты записываются сами, даже ночью</b><span>Онлайн-запись на сайте или в Telegram, без звонков</span></div>
+      <div class="hcard"><i aria-hidden="true">02</i><b>Вас проще найти в поиске и на картах</b><span>Сайт с понятными услугами, ценами и адресом</span></div>
+      <div class="hcard"><i aria-hidden="true">03</i><b>Клиент сам считает цену и оставляет заявку</b><span>Калькулятор стоимости прямо на сайте</span></div>
+      <div class="hcard"><i aria-hidden="true">04</i><b>Заявки сразу приходят вам в Telegram</b><span>Ничего не теряется в переписке</span></div>
     </div>
   </div>
 </section>
@@ -503,33 +595,30 @@ footer{padding:48px 0 32px}
     <div class="orbit" id="orbit">
       <div class="orbit-word"><b>Работы<sup class="js-count">4</sup></b><span>Наведите на картинку</span></div>
     </div>
+    <h2 class="vh">Работы</h2>
+    <div class="collage" id="collage" aria-hidden="true"></div>
     <div class="works" id="works"></div>
   </div>
 </section>
 
-<!-- СЛОГАН -->
-<section class="tagline" aria-label="Подход">
-  <div class="wrap">
-    <p id="tagline">Сначала разбираюсь, как к вам приходят клиенты. Потом делаю то, через что им проще всего записаться.</p>
-  </div>
-</section>
 
 <!-- ЦЕНЫ -->
 <section class="sec" id="services" style="padding-top:0">
   <div class="wrap">
     <div class="head rv">
       <div>
-        <span class="label"><span class="n">01</span>Цены</span>
-        <h2 class="heading-2 split">Цена известна до начала работы</h2>
+        <span class="label"><span class="n">02</span>Цены</span>
+        <h2 class="heading-2 split">Услуги и цены</h2>
       </div>
-      <p>Цены примерные: итоговая сумма зависит от ваших пожеланий. Нажмите на услугу, и она отметится в заявке.</p>
+      <p>Нажмите на услугу, и она отметится в заявке.</p>
     </div>
     <div class="plist rv" id="prices"></div>
+    <div class="pnote rv">Точная стоимость зависит от задачи. Назову после короткого разговора.</div>
     <div class="terms rv">
-      <span>Цена примерная и может измениться под ваши пожелания. Точную сумму назову до начала работы</span>
       <span>Оплата: половина до начала, половина после запуска</span>
       <span>Визитка за 2–3 дня, сайт с записью за 4–7 дней</span>
     </div>
+    <a class="pick rv" href="#contact" data-quiz><span class="q" aria-hidden="true">?</span><span><b>Не знаете, что подойдёт?</b><small>Ответьте на 7 вопросов, и я подскажу</small></span><span class="ic" aria-hidden="true">↗</span></a>
   </div>
 </section>
 
@@ -538,17 +627,18 @@ footer{padding:48px 0 32px}
   <div class="wrap">
     <div class="head rv">
       <div>
-        <span class="label"><span class="n">02</span>Как работаю</span>
+        <span class="label"><span class="n">03</span>Как работаю</span>
         <h2 class="heading-2 split">Четыре шага до запуска</h2>
       </div>
     </div>
     <div class="steps" id="steps">
-      <div class="step"><span class="n">01</span><b>Заявка</b><span>Пишете, что нужно</span></div>
-      <div class="step"><span class="n">02</span><b>Демо бесплатно</b><span>Показываю структуру сайта, прикидываем дизайн</span></div>
-      <div class="step"><span class="n">03</span><b>Сборка</b><span>Называю цену и срок, показываю по ходу работы</span></div>
-      <div class="step"><span class="n">04</span><b>Запуск</b><span>Публикую и объясняю, как обновлять</span></div>
+      <div class="step"><span class="n">01</span><b>Короткий разговор</b><span>Узнаю, как к вам приходят клиенты, и называю цену</span></div>
+      <div class="step"><span class="n">02</span><b>Бесплатный пример</b><span>Делаю пример под ваш бизнес: видно структуру и дизайн</span></div>
+      <div class="step"><span class="n">03</span><b>Доработка и запуск</b><span>Правлю под вас и публикую</span></div>
+      <div class="step"><span class="n">04</span><b>Поддержка</b><span>Помогаю обновлять цены, фото и тексты</span></div>
     </div>
-    <p class="note rv">Я только начинаю, поэтому <em>каждый проект веду сам</em> и правлю, пока результат вас не устроит.</p>
+    <p class="own rv"><b>Всё оформляется на вас.</b> Сервер и домен регистрируются на ваше имя, все доступы я передаю вам.</p>
+    <p class="note rv">Отношусь к <em>каждому проекту максимально серьёзно</em>: веду его сам и правлю, пока результат вас не устроит.</p>
   </div>
 </section>
 
@@ -556,17 +646,16 @@ footer{padding:48px 0 32px}
 <section class="sec" id="faq" style="padding-top:0">
   <div class="wrap faq-wrap">
     <div class="rv">
-      <span class="label"><span class="n">03</span>Вопросы</span>
+      <span class="label"><span class="n">04</span>Вопросы</span>
       <h2 class="heading-2 split" style="margin-top:16px">Коротко о главном</h2>
     </div>
     <div class="faq rv">
-      <details><summary>Сколько стоит и как платить?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Примерно так: визитка ≈ 8 000 ₽, сайт с записью ≈ 17 500 ₽, бот для записи ≈ 15 000 ₽. Итоговая цена зависит от ваших пожеланий, точную сумму назову до начала работы. Половину вы платите до начала, половину после запуска.</div></details>
-      <details><summary>Можно сначала посмотреть, как это будет выглядеть?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Да. Если интересно, бесплатно сделаю демо сайта: вы увидите его примерную структуру, и мы вместе прикинем дизайн. Это ни к чему не обязывает.</div></details>
-      <details><summary>Будут ли дополнительные расходы?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Свой домен по желанию, примерно 300–900 ₽ в год, хостинг сайта бесплатный. Боту нужен сервер, примерно 200–400 ₽ в месяц. У ИИ-ассистента всё входит в 3 000 ₽ в месяц.</div></details>
-      <details><summary>Сайт будет удобен с телефона?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Да. Каждый сайт собираю сразу под телефоны и компьютеры и проверяю на экранах разной ширины.</div></details>
-      <details><summary>Чем своя запись лучше DIKIDI или YCLIENTS?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Клиент записывается прямо в Telegram, ничего не скачивая. В приложении ваше название, услуги и цены, заявки приходят вам сразу. Платите один раз, без ежемесячной подписки.</div></details>
-      <details><summary>Что умеет ИИ-ассистент?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Отвечает клиентам в Telegram по вашим услугам, ценам и правилам, записывает или собирает заявку. Если вопрос сложный, передаёт диалог вам.</div></details>
-      <details><summary>Можно потом поменять цены и тексты?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Да. Покажу, как это сделать, или поправлю сам.</div></details>
+      <details><summary>Сколько стоит и как платить?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Сайт-визитка — от 10 000 ₽, визитка с онлайн-записью — от 20 000 ₽, сайт с калькулятором — от 30 000 ₽, бот для записи — от 15 000 ₽. Точная стоимость зависит от задачи, назову после короткого разговора. Половину вы платите до начала, половину после запуска.</div></details>
+      <details><summary>Сколько времени это займёт?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Визитка — 2–3 дня, сайт с записью — 4–7 дней. Срок для бота или сайта с калькулятором назову после разговора: он зависит от задачи.</div></details>
+      <details><summary>Что нужно от меня?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Название, услуги и цены, фото работ, адрес и контакты. И немного времени, чтобы посмотреть бесплатный пример и сказать, что поправить. Остальное сделаю сам.</div></details>
+      <details><summary>Что если захочу правки?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Пока делаем проект, правлю, пока результат вас не устроит. После запуска могу вносить правки сам, поддержка — от 3 000 ₽ в месяц. Или покажу, как менять цены и тексты самостоятельно.</div></details>
+      <details><summary>Кому принадлежит сайт?<span class="pl" aria-hidden="true"></span></summary><div class="ans">Вам. Сервер и домен оформляются на вас, все доступы я передаю вам.</div></details>
+      <details><summary>Нужно ли платить за хостинг?<span class="pl" aria-hidden="true"></span></summary><div class="ans">За сайт — нет, хостинг бесплатный. Свой домен по желанию, примерно 300–900 ₽ в год. Боту нужен сервер, примерно 200–400 ₽ в месяц. У бота, который отвечает клиентам за вас, всё входит в 3 000 ₽ в месяц.</div></details>
     </div>
   </div>
 </section>
@@ -583,31 +672,33 @@ footer{padding:48px 0 32px}
         <div class="clist" id="clist"></div>
       </div>
       <div class="cright">
-      <div class="quiz" id="quiz">
-        <div class="qtop"><span class="qstep" id="qStep">Подберу, что вам подойдёт</span><button class="qlink" type="button" id="qSkip">Пропустить тест</button></div>
+      <div class="quiz" id="quiz" hidden>
+        <div class="qtop"><span class="qstep" id="qStep">Подберу, что вам подойдёт</span><button class="qlink" type="button" id="qSkip">Вернуться к заявке</button></div>
         <div class="qbar" aria-hidden="true"><i id="qBar"></i></div>
         <div class="qbody" id="qBody" aria-live="polite"></div>
         <button class="qlink" type="button" id="qBack" hidden>← Назад</button>
       </div>
-      <form id="brief" novalidate hidden>
+      <button class="qopen" type="button" id="qOpen"><span class="q" aria-hidden="true">?</span><span><b>Не знаете, что подойдёт?</b><small>7 коротких вопросов, и я подскажу</small></span><span class="ic" aria-hidden="true">↗</span></button>
+      <form id="brief" novalidate>
         <p class="qpick" id="qPick" hidden></p>
         <div class="row2">
           <label for="f-name"><span>Имя</span><input id="f-name" name="name" autocomplete="name" placeholder="Как к вам обращаться"></label>
           <label for="f-niche"><span>Ниша</span><input id="f-niche" name="niche" placeholder="Например, кофейня"></label>
         </div>
         <fieldset>
-          <legend>Что нужно</legend>
+          <legend>Что нужно, если знаете</legend>
           <div class="needs">
-            <label><input type="checkbox" value="Сайт" checked><span>Сайт</span></label>
+            <label><input type="checkbox" value="Сайт"><span>Сайт</span></label>
             <label><input type="checkbox" value="Визитка"><span>Визитка</span></label>
             <label><input type="checkbox" value="Telegram-бот"><span>Бот для записи</span></label>
-            <label><input type="checkbox" value="ИИ-ассистент"><span>ИИ-ассистент</span></label>
+            <label><input type="checkbox" value="ИИ-ассистент"><span>Бот-ответчик</span></label>
             <label><input type="checkbox" value="Автоматизация"><span>Другое</span></label>
           </div>
         </fieldset>
-        <label for="f-contact"><span>Как с вами связаться</span><input id="f-contact" name="contact" placeholder="Telegram, телефон или почта" aria-describedby="ferr"></label>
-        <label for="f-msg"><span>Пара слов о задаче</span><textarea id="f-msg" name="msg" placeholder="Что хотите получить"></textarea></label>
+        <label for="f-contact"><span>Как с вами связаться</span><input id="f-contact" name="contact" inputmode="text" autocomplete="tel" placeholder="Telegram или телефон" aria-describedby="ferr"></label>
+        <label for="f-msg"><span>Пара слов о задаче, по желанию</span><textarea id="f-msg" name="msg" placeholder="Что хотите получить"></textarea></label>
         <label class="hp" aria-hidden="true">Сайт<input id="f-website" name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="agree"><input type="checkbox" id="f-agree"><i aria-hidden="true"></i><em>Согласен на обработку персональных данных по <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a></em></label>
         <p class="ferr" id="ferr" role="alert" hidden></p>
         <button class="btn btn-lime magnet" type="submit" id="sendBtn">Отправить заявку <span class="ic">↗</span></button>
         <div class="sent" id="sent" hidden>
@@ -630,18 +721,19 @@ footer{padding:48px 0 32px}
 </section>
 </main>
 
+<a class="sticky-cta btn btn-lime" id="stickyCta" href="#contact">Оставить заявку <span class="ic">↗</span></a>
+
 <footer>
   <div class="wrap">
     <div class="foot">
       <span class="logo">С<i>/</i>С</span>
       <span>© <span id="yr">2026</span> Степан Семенюк</span>
       <nav aria-label="Разделы в подвале"><a href="#work">Работы</a><a href="#services">Цены</a><a href="#faq">Вопросы</a><a href="#contact">Заявка</a></nav>
-      <button type="button" id="replay">Показать розу ещё раз</button>
+      <button type="button" id="replay">Показать розу</button>
     </div>
   </div>
 </footer>
 
-<script src="rose.js"></script>
 <script>
 /* =========================================================
    НАСТРОЙКИ. Меняйте здесь.
@@ -652,44 +744,53 @@ const CONTACTS = {
   telegram: "eternal_larp",             // ← ваш ник в Telegram без @
   vk: "https://vk.ru/id754104264",      // ← ссылка на вашу страницу ВКонтакте
   bot: "zaiavki_cc_bot",                // ← ник бота заявок без @
-  phone: "",                            // ← например "+7 900 000-00-00"
+  phone: "+7 902 830-69-36",            // ← телефон
   email: ""                             // ← почта
 };
 
 // Адрес бота заявок (Cloudflare Worker). Пока пусто, форма собирает текст заявки для отправки вручную.
 const LEAD_ENDPOINT = "https://stepan-bot.stepansemenuk8880.workers.dev/lead";
 
-// Работы. result — одна строка: что работа даёт бизнесу клиента. Без выдуманных цифр.
+// Работы. Каждая карточка: niche — ниша, problem — какую задачу решает, done — что сделано (короткие метки),
+// result — одна строка о пользе для бизнеса. Без выдуманных цифр и отзывов.
 // image и imageM — скриншоты компьютера и телефона из img/. Для мини-приложения вместо них screens.
-// Все картинки сами попадают в круг вокруг слова «Работы».
+// Все картинки сами попадают в круг вокруг слова «Работы» (на компьютере) и в коллаж (на телефоне).
 const PROJECTS = [
   { niche: "Фитнес-клуб", title: "«Баланс» на Гайве", url: "https://balans-gaiva.ru/",
     image: "img/case-balans.jpg", imageM: "img/case-balans-m.jpg",
+    problem: "Новичку трудно разобраться в ценах и расписании",
+    done: ["Цены и расписание", "Запись на пробную", "Удобно с телефона"],
     result: "Новичок сам находит цены и расписание и записывается на пробную в пару нажатий." },
-  { niche: "Приём металла · демо", title: "Металлоприём «Шаблон»", url: "https://oneiric-codus.github.io/shablon-metall/",
-    image: "img/case-metal.jpg", imageM: "img/case-metal-m.jpg",
-    result: "Клиент считает сумму прямо на первом экране и приходит, уже зная цену." },
   { niche: "Парикмахер", title: "Светлана Семенюк", url: "https://oneiric-codus.github.io/svetlana-site/",
     image: "img/case-svet.jpg", imageM: "img/case-svet-m.jpg",
+    problem: "Клиенту нужно быстро узнать цены и записаться",
+    done: ["Цены", "Работы", "Запись", "Удобно с телефона"],
     result: "Одна ссылка, в которой сразу опыт мастера, цены и запись." },
-  { niche: "Прокат снаряжения · демо", title: "White Peak", url: "https://oneiric-codus.github.io/white-peak/",
+  { niche: "Прокат снаряжения", title: "White Peak", url: "https://oneiric-codus.github.io/white-peak/",
     image: "img/case-peak.jpg", imageM: "img/case-peak-m.jpg",
+    problem: "Туристу важно заранее знать цену и не стоять в очереди",
+    done: ["Калькулятор стоимости", "Онлайн-бронь", "Три языка"],
     result: "Турист выбирает даты, сразу видит цену со скидкой и бронирует за пару минут." },
   { niche: "Салон маникюра · мини-приложение", title: "Crème Nails", url: "https://t.me/cramenail_bot",
     screens: ["img/creme-home.jpg", "img/creme-book.jpg"],
+    problem: "Запись через платные сервисы и долгую переписку",
+    done: ["Мини-приложение в Telegram", "Запись на время", "Галерея работ"],
     result: "Запись прямо в Telegram вместо платных DIKIDI и YCLIENTS." }
 ];
 
-// Цены (из прайса суфлёра). На сайте перед каждой ценой сам ставится знак ≈: цены примерные.
-// cost с плюсом в начале — доплата к другой услуге. need — какая галочка отметится в заявке.
+// Цены (те же, что в суфлёре sufler/data.json: меняешь здесь — меняй и там).
+// На сайте перед каждой ценой сам ставится «от». month — приписка под ценой (в месяц, к боту и т. п.).
+// need — какая галочка отметится в заявке, если нажать на услугу.
 const PRICES = [
-  { name: "Сайт-визитка", desc: "Кто вы, услуги, цены и контакты на одной странице", cost: "8 000 ₽", need: "Визитка" },
-  { name: "Сайт с записью", desc: "Прайс, работы, отзывы и форма записи", cost: "17 500 ₽", need: "Сайт" },
+  { name: "Сайт-визитка", desc: "Кто вы, услуги, цены и контакты на одной странице", cost: "10 000 ₽", need: "Визитка" },
+  { name: "Визитка с онлайн-записью", desc: "Услуги, работы и запись прямо на сайте", cost: "20 000 ₽", need: "Сайт" },
+  { name: "Сайт с калькулятором", desc: "Клиент сам считает стоимость, заявка приходит вам в Telegram", cost: "30 000 ₽", need: "Сайт" },
   { name: "Бот для записи", desc: "Запись в Telegram с напоминанием накануне", cost: "15 000 ₽", need: "Telegram-бот" },
   { name: "Мини-приложение в Telegram", desc: "Своё приложение в Telegram: услуги, мастера и запись в пару нажатий", cost: "20 000 ₽", need: "Telegram-бот" },
-  { name: "Бот, который возвращает клиентов", desc: "Зовёт на повторный визит и просит отзыв", cost: "+ 5 000 ₽", month: "к боту для записи", need: "Telegram-бот" },
+  { name: "Бот, который возвращает клиентов", desc: "Зовёт на повторный визит и просит отзыв", cost: "5 000 ₽", month: "к боту для записи", need: "Telegram-бот" },
+  { name: "Бот, который отвечает клиентам за вас", desc: "Отвечает на вопросы круглосуточно и записывает", cost: "15 000 ₽", month: "+ 3 000 ₽ в месяц", need: "ИИ-ассистент" },
   { name: "Страница курса и бот", desc: "Продающая страница и бот для учеников", cost: "20 000 ₽", need: "Сайт" },
-  { name: "ИИ-ассистент", desc: "Отвечает клиентам круглосуточно и записывает их", cost: "15 000 ₽", month: "+ 3 000 ₽ в месяц", need: "ИИ-ассистент" }
+  { name: "Поддержка и правки", desc: "Обновляю цены, фото и тексты, слежу, чтобы всё работало", cost: "3 000 ₽", month: "в месяц", need: "Автоматизация" }
 ];
 
 // Тест перед заявкой. q — вопрос на сайте, short — как он подписан в заявке, a — варианты ответа.
@@ -722,16 +823,23 @@ function workCard(p, i) {
         <div class="desk"><div class="bar"><i></i><i></i><i></i><span>${esc(host(p.url))}</span></div><img src="${esc(p.image)}" alt="${esc(p.title)} на компьютере" loading="lazy"></div>
         ${p.imageM ? `<div class="mob"><img src="${esc(p.imageM)}" alt="${esc(p.title)} на телефоне" loading="lazy"></div>` : ""}
       </div></div>`;
+  const thumb = p.screens ? p.screens[0] : p.imageM;
   return `<a class="work rv" href="${esc(p.url)}" target="_blank" rel="noopener">
     ${pic}
-    <div class="meta"><span class="label"><span class="n">${pad(i + 1)}</span>${esc(p.niche)}</span><span class="go" aria-hidden="true">↗</span></div>
-    <h3 class="heading-5">${esc(p.title)}</h3>
-    <p>${esc(p.result)}</p>
+    <img class="thumb" src="${esc(thumb)}" alt="" loading="lazy">
+    <div class="txt">
+      <div class="meta"><span class="label"><span class="n">${pad(i + 1)}</span>${esc(p.niche)}</span><span class="go" aria-hidden="true">↗</span></div>
+      <h3 class="heading-5">${esc(p.title)}</h3>
+      ${p.problem ? `<p class="pr">${esc(p.problem)}</p>` : ""}
+      ${p.done ? `<ul class="done">${p.done.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+      <p class="res">${esc(p.result)}</p>
+    </div>
   </a>`;
 }
 
 function render() {
   $("#works").innerHTML = PROJECTS.map(workCard).join("");
+  $("#collage").innerHTML = `<b>Работы<sup>${PROJECTS.length}</sup></b>` + PROJECTS.map(p => `<img src="${esc(p.screens ? p.screens[0] : p.imageM)}" alt="" loading="lazy">`).join("");
   const n = PROJECTS.length;
   document.querySelectorAll(".js-count").forEach(el => el.textContent = n);
   document.querySelectorAll('.count[data-to="4"]').forEach(el => { el.dataset.to = n; el.textContent = n; });
@@ -741,7 +849,7 @@ function render() {
     <a class="prow" href="#contact" data-need="${esc(p.need)}">
       <span class="nm">${esc(p.name)}</span>
       <span class="ds">${esc(p.desc)}</span>
-      <span class="cost"><i class="ot">≈</i> ${esc(p.cost)}${p.month ? `<small>${esc(p.month)}</small>` : ""}</span>
+      <span class="cost"><i class="ot">от</i> ${esc(p.cost)}${p.month ? `<small>${esc(p.month)}</small>` : ""}</span>
       <span class="go" aria-hidden="true">↗</span>
     </a>`).join("");
 
@@ -750,9 +858,9 @@ function render() {
     ? `<a href="${esc(href)}" target="_blank" rel="noopener"><span>${label}</span><b>${esc(value)}</b></a>`
     : `<div><span>${label}</span><b>${esc(value)}</b></div>`);
   if (CONTACTS.telegram) add("Telegram", "@" + CONTACTS.telegram, "https://t.me/" + CONTACTS.telegram);
-  if (CONTACTS.vk) add("ВКонтакте", CONTACTS.vk.replace(/^https?:\/\/(www\.)?/, ""), CONTACTS.vk);
-  if (CONTACTS.bot) add("Бот заявок", "@" + CONTACTS.bot, "https://t.me/" + CONTACTS.bot);
   if (CONTACTS.phone) add("Телефон", CONTACTS.phone, "tel:" + CONTACTS.phone.replace(/[^\d+]/g, ""));
+  if (CONTACTS.bot) add("Бот заявок", "@" + CONTACTS.bot, "https://t.me/" + CONTACTS.bot);
+  if (CONTACTS.vk) add("ВКонтакте", CONTACTS.vk.replace(/^https?:\/\/(www\.)?/, ""), CONTACTS.vk);
   if (CONTACTS.email) add("Почта", CONTACTS.email, "mailto:" + CONTACTS.email);
   $("#clist").innerHTML = rows.join("");
   $("#tgBtn").href = CONTACTS.telegram ? "https://t.me/" + CONTACTS.telegram : "#contact";
@@ -971,6 +1079,16 @@ menuBtn.addEventListener("click", () => setMenu(!mnav.classList.contains("open")
 mnav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
 addEventListener("keydown", e => { if (e.key === "Escape" && mnav.classList.contains("open")) setMenu(false); });
 
+/* ---------- кнопка «Оставить заявку» внизу экрана на телефоне ---------- */
+(function () {
+  const cta = $("#stickyCta"); let inContact = false, onTop = true;
+  const upd = () => cta.classList.toggle("away", inContact || onTop || mnav.classList.contains("open"));
+  new IntersectionObserver(([en]) => { inContact = en.isIntersecting; upd(); }, { rootMargin: "0px 0px -20% 0px" }).observe($("#contact"));
+  new IntersectionObserver(([en]) => { onTop = en.isIntersecting; upd(); }, { threshold: 0.6 }).observe($(".hero .actions"));
+  menuBtn.addEventListener("click", () => setTimeout(upd, 0));
+  upd();
+})();
+
 /* ---------- текущий раздел в меню ---------- */
 const navLinks = [...document.querySelectorAll(".nav-links a")];
 const secObs = new IntersectionObserver(entries => {
@@ -984,41 +1102,26 @@ const secObs = new IntersectionObserver(entries => {
 const rvObs = new IntersectionObserver(entries => {
   entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); rvObs.unobserve(en.target); } });
 }, { rootMargin: "0px 0px -10% 0px" });
-document.querySelectorAll(".rv, #steps").forEach(el => rvObs.observe(el));
+document.querySelectorAll(".rv, #steps, #helpList, #collage").forEach(el => rvObs.observe(el));
 
-/* ---------- слоган: слова загораются по очереди ---------- */
-(function () {
-  const p = $("#tagline");
-  const accent = ["проще", "всего", "записаться."];
-  p.innerHTML = p.textContent.trim().split(/\s+/).map(w => `<span class="w${accent.includes(w) ? " ac" : ""}">${esc(w)}</span>`).join(" ");
-  const words = [...p.querySelectorAll(".w")];
-  if (reduce) { words.forEach(w => w.classList.add("on")); return; }
-  let ticking = false;
-  function update() {
-    ticking = false;
-    const line = innerHeight * 0.72;
-    words.forEach(w => w.classList.toggle("on", w.getBoundingClientRect().top < line));
-  }
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
-})();
 
 /* ---------- тест перед заявкой ---------- */
 const QA = [];            // номера ответов
 let qi = 0, qPicked = null;
 const priceBy = name => PRICES.find(p => p.name === name) || {};
-const costOf = p => "≈ " + p.cost + (p.month ? " " + p.month : "");
+const costOf = p => "от " + p.cost + (p.month ? " " + p.month : "");
 function quizPick(a) {
   const [rec, , same, busy, noshow, back, goal] = a;
   let main, why;
   if (goal === 3) { main = "Страница курса и бот"; why = "Вы хотите продавать курс или обучение: страница расскажет о нём, а бот проведёт учеников."; }
-  else if (goal === 2 || (busy === 0 && same === 0)) { main = "ИИ-ассистент"; why = goal === 2 ? "Вы хотите, чтобы на сообщения отвечали за вас. Ассистент отвечает клиентам круглосуточно и записывает их." : "Вы сказали, что вопросы одни и те же, а ответить часто некогда. Ассистент ответит за вас, даже ночью."; }
+  else if (goal === 2 || (busy === 0 && same === 0)) { main = "Бот, который отвечает клиентам за вас"; why = goal === 2 ? "Вы хотите, чтобы на сообщения отвечали за вас. Бот отвечает клиентам круглосуточно и записывает их." : "Вы сказали, что вопросы одни и те же, а ответить часто некогда. Бот ответит за вас, даже ночью."; }
   else if (goal === 1 || noshow === 0) {
     if (rec === 2) { main = "Мини-приложение в Telegram"; why = "Вы записываете через DIKIDI или YCLIENTS. Своё приложение в Telegram делает то же самое, но без ежемесячной подписки."; }
     else { main = "Бот для записи"; why = noshow === 0 ? "Вы сказали, что клиенты записываются и не приходят. Бот записывает сам и напоминает о визите накануне." : "Вы хотите, чтобы записывались без вас. Бот принимает запись в Telegram и напоминает о визите накануне."; }
   }
   else if (rec === 3 && same === 2 && busy === 2) { main = "Сайт-визитка"; why = "Клиентов пока немного, и сложного не нужно. Визитка покажет, кто вы, услуги и цены, чтобы вас находили."; }
-  else { main = "Сайт с записью"; why = "Чтобы вас находили и сразу записывались: на сайте видно цены и работы, а заявка приходит вам."; }
+  else if (same === 0) { main = "Сайт с калькулятором"; why = "Вас постоянно спрашивают цену. На сайте клиент сам посчитает стоимость и оставит заявку, она придёт вам в Telegram."; }
+  else { main = "Визитка с онлайн-записью"; why = "Чтобы вас находили и сразу записывались: на сайте видно услуги и работы, а запись приходит вам."; }
   const add = (back === 1 || back === 2) && (main === "Бот для записи" || main === "Мини-приложение в Telegram") ? "Бот, который возвращает клиентов" : null;
   return { main, why, add };
 }
@@ -1043,16 +1146,19 @@ function quizShow() {
     `<button class="btn btn-lime" type="button" id="qGo">Оставить заявку <span class="ic">↗</span></button></div>`;
 }
 function quizDone(skip) {
-  $("#quiz").hidden = true; $("#brief").hidden = false;
+  $("#quiz").hidden = true; $("#brief").hidden = false; $("#qOpen").hidden = false;
   const pick = $("#qPick");
   if (skip || !qPicked) { qPicked = null; pick.hidden = true; return; }
+  $("#qOpen").hidden = true;
   const needs = new Set([priceBy(qPicked.main).need, qPicked.add && priceBy(qPicked.add).need].filter(Boolean));
   document.querySelectorAll(".needs input").forEach(i => i.checked = needs.has(i.value));
   pick.innerHTML = `Подобрано по тесту: <b>${esc(qPicked.main)}${qPicked.add ? " + " + esc(qPicked.add.toLowerCase()) : ""}</b>. <button class="qlink" type="button" id="qAgain">Пройти заново</button>`;
   pick.hidden = false;
   $("#f-name").focus({ preventScroll: true });
 }
-function quizStart() { QA.length = 0; qi = 0; qPicked = null; $("#brief").hidden = true; $("#quiz").hidden = false; quizShow(); }
+function quizStart() { QA.length = 0; qi = 0; qPicked = null; $("#brief").hidden = true; $("#qOpen").hidden = true; $("#quiz").hidden = false; quizShow(); }
+$("#qOpen").addEventListener("click", quizStart);
+document.addEventListener("click", e => { if (!e.target.closest("[data-quiz]")) return; e.preventDefault(); quizStart(); $("#quiz").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); });
 $("#qBody").addEventListener("click", e => {
   const o = e.target.closest(".qopt");
   if (o) {
@@ -1063,9 +1169,8 @@ $("#qBody").addEventListener("click", e => {
   if (e.target.closest("#qGo")) quizDone(false);
 });
 $("#qBack").addEventListener("click", () => { if (qi > 0) { qi--; quizShow(); } });
-$("#qSkip").addEventListener("click", () => quizDone(true));
+$("#qSkip").addEventListener("click", () => quizDone(!qPicked));
 $("#qPick").addEventListener("click", e => { if (e.target.closest("#qAgain")) quizStart(); });
-quizShow();
 
 /* ---------- заявка ---------- */
 let briefText = "";
@@ -1077,6 +1182,7 @@ function showManual(failed) {
   $("#copyBtn").textContent = "Скопировать";
 }
 $("#f-contact").addEventListener("input", e => { e.target.classList.remove("bad"); showErr(""); });
+$("#f-agree").addEventListener("change", () => showErr(""));
 $("#brief").addEventListener("submit", async e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
@@ -1088,6 +1194,7 @@ $("#brief").addEventListener("submit", async e => {
     showErr("Укажите, как с вами связаться: Telegram, телефон или почту.");
     $("#f-contact").classList.add("bad"); $("#f-contact").focus(); return;
   }
+  if (!$("#f-agree").checked) { showErr("Поставьте галочку согласия на обработку данных, без неё я не могу принять заявку."); $("#f-agree").focus(); return; }
   showErr("");
   briefText = [
     "Здравствуйте, Степан!",
@@ -1130,7 +1237,7 @@ $("#copyBtn").addEventListener("click", () => {
 });
 
 /* ---------- заставка с розой ----------
-   Показывается при первом заходе (запоминается в браузере). Повтор: кнопка в подвале или адрес с ?rose. */
+   Сама не показывается: сайт открывается сразу. Роза — по кнопке в подвале или по адресу с ?rose. */
 (function () {
   const intro = $("#intro"), canvas = $("#rose"), root = document.documentElement;
   let anim = null, safety = 0;
@@ -1143,7 +1250,11 @@ $("#copyBtn").addEventListener("click", () => {
     setTimeout(() => { if (intro.classList.contains("gone")) intro.hidden = true; }, 900);
   }
   function showRose() {
-    if (!window.Rose) { openSite(); return; }
+    if (!window.Rose) {   // роза грузится, только когда её просят
+      const sc = document.createElement("script");
+      sc.src = "rose.js"; sc.onload = () => window.Rose ? showRose() : openSite(); sc.onerror = openSite;
+      document.head.appendChild(sc); return;
+    }
     intro.hidden = false; intro.classList.remove("gone");
     root.classList.add("intro-on");
     anim = Rose.play(canvas, { onDone: openSite });
@@ -1152,10 +1263,8 @@ $("#copyBtn").addEventListener("click", () => {
   }
   $("#skipIntro").addEventListener("click", openSite);
   $("#replay").addEventListener("click", () => { scrollTo({ top: 0, behavior: "instant" }); document.body.classList.remove("ready"); showRose(); });
-  let seen = false;
-  try { seen = localStorage.getItem("roseSeen") === "1"; } catch (e) {}
-  if (reduce || (seen && !/[?&]rose\b/.test(location.search))) openSite();
-  else showRose();
+  if (!reduce && /[?&]rose\b/.test(location.search)) showRose();
+  else openSite();
 })();
 </script>
 </body>

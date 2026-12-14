@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Картинка превью ссылки 1200×630 (og:image). Отрисовка: Chrome без окна, окно 1200×630, скриншот → og.png -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;800&display=block">
+<style>
+html,body{margin:0}
+.cv{width:1200px;height:630px;position:relative;overflow:hidden;font-family:"Manrope";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px}
+.light{background:#EFF8FF;color:#0D0303}
+.dark{background:#0D0303;color:#EFF8FF}
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+.g1{width:800px;height:800px;right:-300px;top:-420px}
+.g2{width:600px;height:600px;left:-300px;bottom:-400px}
+.light .glow{background:radial-gradient(circle,rgba(187,239,31,.5),rgba(187,239,31,0) 65%)}
+.dark .glow{background:radial-gradient(circle,rgba(187,239,31,.28),rgba(187,239,31,0) 65%)}
+.mark{position:relative;display:flex;align-items:center;font-size:190px;line-height:.8;font-weight:800;letter-spacing:-.04em}
+.ch{display:inline-block;padding:.06em 0}
+.slash{position:relative;display:inline-block;width:.46em;height:.82em;margin:0 .03em;perspective:1600px}
+.s3{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-38deg) rotateX(6deg)}
+.face{position:absolute;left:0;top:0;display:block}
+.light .fr,.light .bk{background:linear-gradient(140deg,#3A1A1A 0%,#0D0303 55%)}
+.light .sd{background:#BBEF1F}.light .s0,.light .s2{background:#93C40F}
+.dark .fr,.dark .bk{background:linear-gradient(140deg,#D8FF5A 0%,#BBEF1F 60%)}
+.dark .sd{background:#5A7C06}.dark .s0,.dark .s2{background:#76A00A}
+h1{position:relative;margin:0;font-size:60px;line-height:80px;font-weight:600;letter-spacing:-.03em;text-align:center}
+h1 .hl{display:inline-block;line-height:68px;background:#BBEF1F;color:#0D0303;padding:0 14px 4px;border-radius:12px}
+.chips{position:relative;display:flex;gap:12px}
+.chip{font-size:22px;line-height:28px;font-weight:600;padding:12px 24px;border-radius:999px}
+.light .chip{background:#FFFFFF;box-shadow:0 1px 0 rgba(13,3,3,.06)}
+.dark .chip{border:1.5px solid rgba(239,248,255,.22);color:rgba(239,248,255,.85)}
+.chip i{font-style:normal;color:#FF0055;margin-right:10px}
+
+h1{position:relative;margin:0;font-size:52px;line-height:64px;font-weight:600;letter-spacing:-.03em;text-align:center}
+h1 .hl{display:inline-block;line-height:56px;background:#BBEF1F;color:#0D0303;padding:0 12px 4px;border-radius:12px}
+.chips{position:relative;display:flex;gap:10px}
+.chip{font-size:20px;line-height:24px;font-weight:600;padding:10px 20px;border-radius:999px;background:#FFFFFF}
+.chip i{font-style:normal;color:#FF0055;margin-right:8px}
+</style></head><body>
+<div class="cv" id="cv"><span class="glow g1"></span><span class="glow g2"></span>
+  <div class="mark"><span class="ch">С</span><span class="slash"><span class="s3" id="s3"></span></span><span class="ch">С</span></div>
+  <h1>Сайты и боты, через которые клиенты записываются <span class="hl">сами</span></h1>
+  <div class="chips"><span class="chip"><i>●</i>Сайты</span><span class="chip"><i>●</i>Боты для записи</span><span class="chip"><i>●</i>Мини-приложения</span><span class="chip"><i>●</i>Пример бесплатно</span></div>
+</div>
+<script>
+document.getElementById("cv").classList.add(location.search.slice(1) || "light");
+// та же несимметричная призма, что на сайте (buildSlash в index.html)
+const el = document.getElementById("s3"), W = el.offsetWidth, H = el.offsetHeight, T = W * 0.32;
+const P = [[0.62, 0.05], [1, 0], [0.38, 1], [0, 1]].map(([x, y]) => [x * W, y * H]);
+const poly = P.map(([x, y]) => `${x}px ${y}px`).join(",");
+let h = `<i class="face bk" style="width:${W}px;height:${H}px;clip-path:polygon(${poly});transform:translateZ(${-T / 2}px)"></i>`;
+for (let k = 0; k < 4; k++) {
+  const [x1, y1] = P[k], [x2, y2] = P[(k + 1) % 4], len = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1);
+  h += `<i class="face sd s${k}" style="width:${len + 1}px;height:${T}px;left:${(x1 + x2) / 2 - (len + 1) / 2}px;top:${(y1 + y2) / 2 - T / 2}px;transform:rotateZ(${a}rad) rotateX(90deg)"></i>`;
+}
+h += `<i class="face fr" style="width:${W}px;height:${H}px;clip-path:polygon(${poly});transform:translateZ(${T / 2}px)"></i>`;
+el.innerHTML = h;
+</script>
+</body></html>
