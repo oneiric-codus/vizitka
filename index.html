@@ -465,10 +465,11 @@ footer{padding:48px 0 32px}
   .collage img{position:absolute;bottom:8px;width:112px;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;border:3px solid var(--ink);box-shadow:0 20px 40px rgba(13,3,3,.2);
     opacity:0;translate:0 40px;transition:opacity .8s var(--ease),translate .9s var(--ease)}
   .collage.in img{opacity:1;translate:0 0}
-  .collage img:nth-of-type(1){left:6%;rotate:-10deg;bottom:16px}
-  .collage img:nth-of-type(2){left:28%;rotate:-3deg;bottom:40px;z-index:2;transition-delay:.08s}
-  .collage img:nth-of-type(3){left:50%;rotate:4deg;bottom:28px;z-index:3;transition-delay:.16s}
-  .collage img:nth-of-type(4){left:71%;rotate:11deg;bottom:12px;transition-delay:.24s}
+  .collage img:nth-of-type(1){left:2%;rotate:-12deg;bottom:12px}
+  .collage img:nth-of-type(2){left:19%;rotate:-6deg;bottom:32px;z-index:2;transition-delay:.06s}
+  .collage img:nth-of-type(3){left:36%;rotate:0deg;bottom:44px;z-index:4;transition-delay:.12s}
+  .collage img:nth-of-type(4){left:53%;rotate:6deg;bottom:32px;z-index:3;transition-delay:.18s}
+  .collage img:nth-of-type(5){left:70%;rotate:12deg;bottom:12px;z-index:2;transition-delay:.24s}
   .works{grid-template-columns:1fr;gap:12px;margin-top:16px}
   .work{flex-direction:row;align-items:flex-start;gap:14px;border-radius:20px;padding:12px}
   .work .pic{display:none}
@@ -771,6 +772,11 @@ const PROJECTS = [
     problem: "Туристу важно заранее знать цену и не стоять в очереди",
     done: ["Калькулятор стоимости", "Онлайн-бронь", "Три языка"],
     result: "Турист выбирает даты, сразу видит цену со скидкой и бронирует за пару минут." },
+  { niche: "Онлайн-школа", title: "Школа «Сальдо»", url: "https://oneiric-codus.github.io/saldo-school/",
+    image: "img/case-saldo.jpg", imageM: "img/case-saldo-m.jpg",
+    problem: "Ученику трудно выбрать курс и тариф из нескольких",
+    done: ["Подбор курса", "Тарифы", "Календарь потоков", "Личный кабинет"],
+    result: "Ученик отвечает на пару вопросов, сразу видит свой курс и цену и записывается на поток." },
   { niche: "Салон маникюра · мини-приложение", title: "Crème Nails", url: "https://t.me/cramenail_bot",
     screens: ["img/creme-home.jpg", "img/creme-book.jpg"],
     problem: "Запись через платные сервисы и долгую переписку",
