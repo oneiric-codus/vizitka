@@ -347,7 +347,7 @@ function siteStep(){
       <p class="hint">${esc(rest.join("\n"))}</p>${nav()}`;
   } else if (st === 6){
     const keys = [...new Set(chosen().map(p => p.product))];
-    h = `<p class="stage">6. Цена · только того, что предложили, и сразу — что клиент платит сам</p>${keys.map(k => {const p = DATA.site.prices[k]; return `<p class="say">«${esc(p.name)} — ${esc(priceOf(k))}. Из постоянного: ${esc(p.pays.charAt(0).toLowerCase() + p.pays.slice(1))} Оплата 50 на 50: половина до начала, половина после запуска. Как вам?»</p>`}).join("")}${priceTable(keys)}
+    h = `<p class="stage">6. Цена · только того, что предложили</p>${keys.map(k => {const p = DATA.site.prices[k]; return `<p class="say">«${esc(p.name)} — ${esc(priceOf(k))}. Половина до начала, половина, когда всё готово. Вам подходит?»</p><p class="hint">Когда ответит, скажите и про постоянные платежи: ${esc(p.pays.charAt(0).toLowerCase() + p.pays.slice(1))}</p>`}).join("")}${priceTable(keys)}
       ${n.price.cheap ? `<div class="reply">Если дорого:\n${fmt(n.price.cheap)}</div>` : ""}<p class="hint" style="margin-top:14px">${esc(n.price.notes.join("\n"))}</p>${nav()}`;
   } else if (st === 8 && n.nfcSwitch){
     const sw = n.nfcSwitch, o = sw.opts[S.sel], hasNfc = DATA.nfc.niches.some(x => x.id === n.id);
