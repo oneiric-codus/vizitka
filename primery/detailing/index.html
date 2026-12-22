@@ -56,7 +56,13 @@ label:has(:focus-visible){outline:3px solid var(--tape);outline-offset:2px}
 .car{display:block;width:100%;height:auto;margin:16px 0 10px}
 .zone{opacity:0;transition:opacity .35s}
 .zone.on{opacity:1}
-.svc{list-style:none;border-top:1px solid var(--line)}
+.svc{list-style:none}
+.group{border-top:2px solid var(--ink);border-bottom:0}
+.group summary{font-weight:600;font-size:18px;padding-block:14px}
+.group summary span{margin-left:10px;color:var(--tape);font-size:15px}
+.svc li:last-child label{border:0;padding-bottom:22px}
+.svc label:has(:disabled){opacity:.55;cursor:default}
+.old{color:var(--soft);font-size:15px;margin-top:6px;min-height:1.5em}
 .svc label{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .svc i{width:26px;height:26px;border:2px solid var(--soft);border-radius:4px;background:var(--sheet)}
 .svc label:has(:checked) i{border-color:var(--tape);background:var(--tape) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/18px no-repeat}
@@ -100,6 +106,7 @@ footer h2 a{text-decoration:none;white-space:nowrap}
 footer .note{margin-top:36px;padding-top:18px;border-top:1px solid #ffffff33;font-size:14px;color:#cfc6c8}
 .bar{display:none}
 @media(max-width:860px){
+ .types label{font-size:15px}
  .grid,.faq .wrap,.how ol{grid-template-columns:minmax(0,1fr)}
  .bill{position:static}
  .hero .wrap{min-height:92svh}
@@ -133,12 +140,13 @@ footer .note{margin-top:36px;padding-top:18px;border-top:1px solid #ffffff33;fon
       <div>
         <fieldset><legend>Какая машина</legend><div class="types" id="types"></div></fieldset>
         <svg class="car" id="car" viewBox="30 10 850 250" role="img" aria-label="Машина с отмеченными местами работ"></svg>
-        <fieldset><legend>Что сделать</legend><ul class="svc" id="svc"></ul></fieldset>
+        <fieldset><legend>Что сделать</legend><div id="svc"></div></fieldset>
       </div>
       <aside class="bill" id="bill">
         <h3>Примерная стоимость</h3>
         <p class="sum" id="sum" aria-live="polite"></p>
         <p class="term" id="term"></p>
+        <p class="old" id="old"></p>
         <div class="tip" id="tip" hidden></div>
         <label class="field">Как вас зовут<input id="fname" autocomplete="name"></label>
         <label class="field">Телефон<input id="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7"></label>
@@ -186,18 +194,37 @@ const TYPES = [
   { id: "cross", name: "Кроссовер", k: 1 },
   { id: "suv", name: "Внедорожник", k: 2 },
 ];
-// price: цена для седана, кроссовера, внедорожника. days: рабочих дней. zone: что подсветить на машине.
+// price: цена для седана, кроссовера, внедорожника. hours: часы работы. zone: что подсветить на машине.
+// one: из услуг с одинаковым словом можно выбрать только одну. has: что уже входит в услугу.
 const SERVICES = [
-  { id: "wash", name: "Мойка с очисткой кузова", about: "Снимаем битум, металлическую пыль и старый воск", price: [3500, 4000, 4500], days: .5, zone: "body" },
-  { id: "polish", name: "Полировка кузова", about: "Убираем мелкие царапины и мутность", price: [14000, 17000, 20000], days: 2, zone: "body" },
-  { id: "ceramic", name: "Керамика", about: "Защитный слой: грязь смывается легче, блеск держится дольше", price: [18000, 21000, 25000], days: 1, zone: "gloss" },
-  { id: "film", name: "Плёнка на капот и бампер", about: "Закрывает места, куда летят камни", price: [45000, 52000, 60000], days: 2, zone: "film" },
-  { id: "salon", name: "Химчистка салона", about: "Сиденья, потолок, пол и пластик", price: [9000, 11000, 13000], days: 1, zone: "salon" },
-  { id: "lights", name: "Полировка фар", about: "Фары снова прозрачные и светят ярче", price: [2500, 2500, 3000], days: .5, zone: "lights" },
-  { id: "wheels", name: "Чистка и защита дисков", about: "Снимаем диски и чистим с обеих сторон", price: [7000, 8000, 9000], days: 1, zone: "wheels" },
-];
-const START = ["polish"];               // что отмечено сразу
-const TIP = { if: "ceramic", need: "polish", text: "Перед керамикой лак обычно полируют: под защитным слоем царапины останутся.", add: "Добавить полировку" };
+  { group: "Кузов" },
+  { id: "wash", name: "Мойка с очисткой кузова", about: "Снимаем битум, металлическую пыль и старый воск", price: [6000, 7000, 8000], hours: 4, zone: "body" },
+  { id: "polish_light", name: "Лёгкая полировка", about: "Возвращает блеск, убирает мелкие разводы", price: [14000, 17000, 20000], hours: 8, zone: "body", one: "polish" },
+  { id: "polish_deep", name: "Глубокая полировка", about: "Для заметных царапин", price: [24000, 29000, 35000], hours: 20, zone: "body", one: "polish" },
+  { id: "ceramic_1", name: "Керамика, один слой", about: "Грязь смывается легче, блеск держится дольше", price: [20000, 24000, 28000], hours: 8, zone: "gloss", one: "ceramic" },
+  { id: "ceramic_2", name: "Керамика, два слоя", about: "Служит дольше одного слоя", price: [28000, 33000, 39000], hours: 14, zone: "gloss", one: "ceramic" },
+  { group: "Защитная плёнка" },
+  { id: "ppf_hood", name: "Плёнка на капот", about: "Капоту достаётся больше всего камней", price: [18000, 20000, 23000], hours: 5, zone: "film", one: "ppf" },
+  { id: "ppf_front", name: "Плёнка на весь перед", about: "Капот, бампер, крылья, зеркала и фары", price: [65000, 75000, 88000], hours: 16, zone: "film", one: "ppf", has: ["lights_ppf"] },
+  { id: "ppf_full", name: "Плёнка на весь кузов", about: "Вместе с фарами", price: [260000, 310000, 360000], hours: 48, zone: "full", one: "ppf", has: ["lights_ppf"] },
+  { group: "Стёкла и фары" },
+  { id: "tint_rear", name: "Тонировка задней части", about: "Задние боковые стёкла и заднее", price: [13000, 14000, 16000], hours: 4, zone: "tint" },
+  { id: "athermal", name: "Плёнка от жары на лобовое", about: "Подберём с допустимым светопропусканием", price: [12000, 12000, 14000], hours: 3, zone: "front" },
+  { id: "rain", name: "Антидождь на все стёкла", about: "Вода сама скатывается на ходу", price: [5000, 6000, 7000], hours: 2, zone: "salon" },
+  { id: "lights_polish", name: "Полировка фар", about: "Фары снова прозрачные", price: [3500, 3500, 4000], hours: 2, zone: "lights" },
+  { id: "lights_ppf", name: "Плёнка на фары", about: "Защищает от сколов и помутнения", price: [7000, 7000, 8000], hours: 3, zone: "lights" },
+  { group: "Салон" },
+  { id: "interior", name: "Химчистка салона", about: "Сиденья, потолок, пол и пластик", price: [15000, 18000, 22000], hours: 10, zone: "salon" },
+  { id: "leather", name: "Чистка и защита кожи", about: "Кожа мягче и меньше пачкается", price: [6000, 7000, 8000], hours: 4, zone: "salon" },
+  { id: "ozone", name: "Удаление запахов", about: "Обрабатываем салон озоном", price: [2000, 2500, 3000], hours: 1, zone: "salon" },
+  { group: "Колёса и детали" },
+  { id: "wheels", name: "Чистка и защита дисков", about: "Четыре диска, с обеих сторон", price: [8000, 9000, 10000], hours: 6, zone: "wheels" },
+  { id: "antichrome", name: "Чёрная плёнка на хром", about: "Молдинги, решётка и рамки окон", price: [15000, 18000, 22000], hours: 8, zone: "trim" },
+  { id: "engine", name: "Чистка под капотом", about: "Убираем масло и грязь", price: [3500, 4000, 5000], hours: 3, zone: "film" },
+].reduce((a, s) => (s.group ? a.g = s.group : a.push({ ...s, group: a.g }), a), []);
+const START = ["wash", "polish_light"];   // что отмечено сразу
+const SALE = [[5, 10], [3, 5]];           // от 5 услуг 10%, от 3 услуг 5%
+const TIP = { if: "ceramic", need: "polish", text: "Перед керамикой лак обычно полируют: под защитным слоем царапины останутся.", add: "Добавить лёгкую полировку", id: "polish_light" };
 const STEPS = [
   ["Осмотр под лампой", "Показываем состояние лака и называем точную цену. Если что-то делать не нужно, так и скажем."],
   ["Работа", "Машина стоит в тёплом боксе. Присылаем фото каждого этапа."],
@@ -205,7 +232,7 @@ const STEPS = [
 ];
 const FAQ = [
   ["Почему цена примерная?", "Она зависит от состояния лака и салона. Точную сумму называем после осмотра и записываем в заказ до начала работы."],
-  ["Успеете за один день?", "Мойку, фары, салон или диски успеваем. На полировку и плёнку нужно от двух дней."],
+  ["Успеете за один день?", "Мойку, фары, диски и лёгкую полировку успеваем. Срок для вашего набора показывает расчёт выше."],
   ["Нужно мыть машину перед приездом?", "Нет, помоем сами. Осмотр делаем уже на чистом кузове."],
   ["Как ухаживать за машиной после работы?", "Первую неделю лучше не мыть. При выдаче расскажем, чем мыть машину и чего избегать."],
 ];
@@ -216,7 +243,8 @@ const rub = n => n.toLocaleString("ru-RU") + " ₽";
 document.querySelectorAll("[data-t]").forEach(e => { e.textContent = INFO[e.dataset.t]; e.hidden = !INFO[e.dataset.t]; });
 document.querySelectorAll("[data-tel]").forEach(e => { e.textContent = INFO.phone; e.href = "tel:" + INFO.phone.replace(/[^+\d]/g, ""); });
 $("types").innerHTML = TYPES.map((t, i) => `<label><input type="radio" name="type" id="t-${t.id}" value="${i}" ${i ? "" : "checked"}>${t.name}</label>`).join("");
-$("svc").innerHTML = SERVICES.map(s => `<li><label><input type="checkbox" id="s-${s.id}" ${START.includes(s.id) ? "checked" : ""}><i></i><span><strong>${s.name}</strong><small>${s.about}</small></span><em></em></label></li>`).join("");
+const row = s => `<li><label><input type="checkbox" id="s-${s.id}" ${START.includes(s.id) ? "checked" : ""}><i></i><span><strong>${s.name}</strong><small>${s.about}</small></span><em></em></label></li>`;
+$("svc").innerHTML = [...new Set(SERVICES.map(s => s.group))].map((g, i) => `<details class="group" ${i ? "" : "open"}><summary>${g}<span></span></summary><ul class="svc">${SERVICES.filter(s => s.group === g).map(row).join("")}</ul></details>`).join("");
 $("steps").innerHTML = STEPS.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join("");
 $("faq").innerHTML = FAQ.map(([a, b]) => `<details><summary>${a}</summary><p>${b}</p></details>`).join("");
 
@@ -248,7 +276,7 @@ function drawCar(id, on) {
   <path d="${s.body}" fill="url(#gd)"/><path ${z("body")} d="${s.body}" fill="url(#gp)"/>
   <g ${z("gloss")} clip-path="url(#cb)"><path d="${s.body}" fill="url(#gp)"/><path d="M40 182C240 146 620 142 860 168V178C620 154 240 158 40 196Z" fill="#fff" opacity=".28"/><path d="M280 20H330L250 230H200Z M560 20H640L560 230H480Z" fill="#fff" opacity=".13"/></g>
   <path d="${s.door}" fill="none" stroke="#1d0a0e" stroke-width="2.5" opacity=".6"/>
-  <path d="${s.w1}${s.w2}" fill="#232a30"/><path ${z("salon")} d="${s.w1}${s.w2}" fill="#5aa2dd"/>
+  <path d="${s.w1}${s.w2}" fill="#232a30"/><path ${z("salon")} d="${s.w1}${s.w2}" fill="#5aa2dd"/><path ${z("front")} d="${s.w1}" fill="#5aa2dd"/><path ${z("tint")} d="${s.w2}" fill="#05070a" stroke="#1c66ab" stroke-width="4"/><path ${z("trim")} d="${s.w1}${s.w2}" fill="none" stroke="#05070a" stroke-width="7"/><path ${z("full")} d="${s.body}${s.w1}${s.w2}" fill="#1c66ab" fill-opacity=".6" fill-rule="evenodd" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 6"/>
   <path ${z("film")} d="${s.film}" fill="#1c66ab" fill-opacity=".72" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 6"/>
   <path d="${s.light}" fill="#b9b18f"/><path ${z("lights")} d="${s.light}" fill="#fff" stroke="#1c66ab" stroke-width="5"/>
   <path d="${s.tail}" fill="#c22a34"/>
@@ -257,33 +285,42 @@ function drawCar(id, on) {
 
 /* ---------- расчёт ---------- */
 const state = () => ({ type: TYPES[+document.querySelector("[name=type]:checked").value], picked: SERVICES.filter(s => $("s-" + s.id).checked) });
-const total = ({ type, picked }) => picked.reduce((a, s) => a + s.price[type.k], 0);
-function daysText(picked) {
-  const d = Math.ceil(picked.reduce((a, s) => a + s.days, 0));
-  return "Примерно " + d + (d % 10 === 1 && d !== 11 ? " рабочий день" : d < 5 ? " рабочих дня" : " рабочих дней");
+function count({ type, picked }) {
+  const full = picked.reduce((a, s) => a + s.price[type.k], 0), pct = (SALE.find(([n]) => picked.length >= n) || [0, 0])[1];
+  return { full, pct, sum: pct ? Math.floor(full * (100 - pct) / 1e4) * 100 : full, days: Math.ceil(picked.reduce((a, s) => a + s.hours, 0) / 8) };
+}
+const word = (n, a, b, c) => { const d = n % 10, h = n % 100; return n + " " + (d === 1 && h !== 11 ? a : d > 1 && d < 5 && (h < 11 || h > 14) ? b : c); };
+function pick(id) {                       // одна полировка, одна керамика, одна плёнка
+  const s = SERVICES.find(x => x.id === id);
+  if (s?.one && $("s-" + id).checked) SERVICES.forEach(x => { if (x.one === s.one && x !== s) $("s-" + x.id).checked = false; });
 }
 function update() {
-  const st = state(), sum = total(st);
-  SERVICES.forEach(s => { $("s-" + s.id).parentNode.querySelector("em").textContent = rub(s.price[st.type.k]); });
-  $("sum").textContent = $("barsum").textContent = sum ? "от " + rub(sum) : "0 ₽";
-  $("term").textContent = sum ? daysText(st.picked) : "Отметьте хотя бы одну услугу слева";
+  const inside = new Set(SERVICES.filter(s => $("s-" + s.id).checked).flatMap(s => s.has || []));
+  SERVICES.forEach(s => { const e = $("s-" + s.id); e.disabled = inside.has(s.id); if (e.disabled) e.checked = false; });
+  const st = state(), c = count(st), n = st.picked.length;
+  SERVICES.forEach(s => { $("s-" + s.id).parentNode.querySelector("em").textContent = inside.has(s.id) ? "уже входит" : rub(s.price[st.type.k]); });
+  document.querySelectorAll(".group").forEach(g => { const k = g.querySelectorAll(":checked").length; g.querySelector("summary span").textContent = k ? "выбрано " + k : ""; });
+  $("sum").textContent = $("barsum").textContent = n ? "от " + rub(c.sum) : "0 ₽";
+  $("term").textContent = n ? "Примерно " + word(c.days, "рабочий день", "рабочих дня", "рабочих дней") : "Отметьте хотя бы одну услугу";
+  const next = [...SALE].reverse().find(([k]) => n === k - 1);
+  $("old").textContent = [c.pct && `Скидка за набор ${c.pct}%, без неё ${rub(c.full)}.`, next && `Ещё одна услуга, и скидка будет ${next[1]}%.`].filter(Boolean).join(" ");
   drawCar(st.type.id, new Set(st.picked.map(s => s.zone)));
-  const tip = $("s-" + TIP.if)?.checked && !$("s-" + TIP.need)?.checked;
+  const has = k => st.picked.some(s => s.one === k), tip = has(TIP.if) && !has(TIP.need);
   $("tip").hidden = !tip;
   if (tip && !$("tip").firstChild) {
     $("tip").innerHTML = `${TIP.text}<button type="button">${TIP.add}</button>`;
-    $("tip").querySelector("button").onclick = () => { $("s-" + TIP.need).checked = true; update(); };
+    $("tip").querySelector("button").onclick = () => { $("s-" + TIP.id).checked = true; update(); };
   }
   $("done").hidden = true;
 }
-$("form").addEventListener("change", e => { if (e.target.closest("#types,#svc")) update(); });
+$("form").addEventListener("change", e => { if (e.target.closest("#types,#svc")) { pick(e.target.id.slice(2)); update(); } });
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
   const st = state(), name = $("fname").value.trim(), phone = $("fphone").value.trim();
   const bad = !st.picked.length ? "Отметьте хотя бы одну услугу." : !name ? "Напишите, как к вам обращаться." : phone.replace(/\D/g, "").length < 10 ? "Проверьте телефон: в номере не хватает цифр." : "";
   $("err").textContent = bad; $("err").hidden = !bad;
   if (bad) { (!st.picked.length ? $("s-" + SERVICES[0].id) : !name ? $("fname") : $("fphone")).focus(); return; }
-  const text = `Новая заявка с сайта\n${name}, ${phone}\n${st.type.name}\n${st.picked.map(s => "• " + s.name).join("\n")}\nПримерно: от ${rub(total(st))}`;
+  const text = `Новая заявка с сайта\n${name}, ${phone}\n${st.type.name}\n${st.picked.map(s => "• " + s.name).join("\n")}\nПримерно: от ${rub(count(st).sum)}, ${word(count(st).days, "рабочий день", "рабочих дня", "рабочих дней")}`;
   if (LEAD_ENDPOINT) {
     $("send").disabled = true;
     try {
