@@ -63,6 +63,10 @@ h2{font:600 22px/1.2 var(--hfont);margin:0 0 12px}
 .offer b{font:600 18px/1.3 var(--hfont)}
 .offer .pr{float:right;white-space:nowrap;font-weight:600;margin-left:12px}
 .offer p{margin:8px 0 0;white-space:pre-line}
+.inc{margin:14px 0 0;font:15px/1.45 var(--bfont);white-space:normal}
+.inc span{font-weight:600}
+.inc ul{margin:4px 0 0;padding-left:18px}
+.inc li{margin:2px 0}
 aside .card{padding:18px}
 aside h3{font:600 15px/1.3 var(--hfont);margin:0 0 10px}
 .log{list-style:none;margin:0;padding:0;font-size:14px}
@@ -254,7 +258,7 @@ function openObjections(){
 }
 function priceTable(keys){
   const ps = DATA.site.prices; const rows = (keys && keys.length ? keys.map(k => ps[k]).filter(Boolean) : ps);
-  return `<div class="scroll"><table class="pr"><tr><th>Продукт</th><th>Разово</th><th>В месяц</th><th>Клиент платит сам</th></tr>${rows.map(p => `<tr><td>${esc(p.name)}</td><td class="n">${esc(p.once)}</td><td class="n">${esc(p.month)}</td><td>${esc(p.pays)}</td></tr>`).join("")}</table></div>`;
+  return `<div class="scroll"><table class="pr"><tr><th>Продукт</th><th>Разово</th><th>В месяц</th><th>Клиент платит сам</th></tr>${rows.map(p => `<tr><td>${esc(p.name)}</td><td class="n">${esc(p.once)}</td><td class="n">${esc(p.month)}</td><td>${esc(p.pays)}</td></tr>${!keys && p.includes ? `<tr><td colspan="4" class="muted" style="border-top:0;padding-top:0">Входит: ${esc(p.includes.join(", "))}</td></tr>` : ""}`).join("")}</table></div>`;
 }
 function openPrices(){drawer("Цены", priceTable() + `<p class="muted">${esc(DATA.site.priceNotes.join("\n")).replace(/\n/g, "<br>")}</p>`)}
 const niche = () => S.mode === "site" ? DATA.site.niches.find(n => n.id === S.niche) : DATA.nfc.niches.find(n => n.id === S.niche);
@@ -336,7 +340,7 @@ function siteStep(){
   } else if (st === 4){
     const picks = chosen();
     h = `<p class="stage">4. Предложение · только то, что подошло, и словами клиента</p><h2>${picks.length > 1 ? "Предлагаем два продукта" : "Предлагаем"}</h2>
-      ${picks.map((p, i) => `<div class="offer"><span class="pr">${esc(priceOf(p.product))}</span><b>${i === 1 ? "Дополнительно: " : ""}${esc(nameOf(p.product))}</b><p class="say" style="margin:10px 0 0">${fmt(p.say)}</p>${p.extra && p.extra.length ? `<p class="muted">${esc(p.extra.join("\n"))}</p>` : ""}</div>`).join("")}
+      ${picks.map((p, i) => `<div class="offer"><span class="pr">${esc(priceOf(p.product))}</span><b>${i === 1 ? "Дополнительно: " : ""}${esc(nameOf(p.product))}</b><p class="say" style="margin:10px 0 0">${fmt(p.say)}</p>${incHtml(p.product)}${p.extra && p.extra.length ? `<p class="muted">${esc(p.extra.join("\n"))}</p>` : ""}</div>`).join("")}
       <p class="hint">${esc(n.offer.join("\n"))}</p>${nav()}`;
   } else if (st === 5){
     const site = chosen().some(p => p.product <= 1);
@@ -347,7 +351,7 @@ function siteStep(){
       <p class="hint">${esc(rest.join("\n"))}</p>${nav()}`;
   } else if (st === 6){
     const keys = [...new Set(chosen().map(p => p.product))];
-    h = `<p class="stage">6. Цена · только того, что предложили</p>${keys.map(k => {const p = DATA.site.prices[k]; return `<p class="say">«${esc(p.name)} — ${esc(priceOf(k))}. Половина до начала, половина, когда всё готово. Вам подходит?»</p><p class="hint">Когда ответит, скажите и про постоянные платежи: ${esc(p.pays.charAt(0).toLowerCase() + p.pays.slice(1))}</p>`}).join("")}${priceTable(keys)}
+    h = `<p class="stage">6. Цена · только того, что предложили</p>${keys.map(k => {const p = DATA.site.prices[k]; return `<p class="say">«${esc(shortName(k))} — ${esc(priceOf(k))}.${p.includesSay ? ` Сюда входит: ${esc(p.includesSay)}.` : ""} Половина до начала, половина, когда всё готово. Вам подходит?»</p><p class="hint">Когда ответит, скажите и про постоянные платежи: ${esc(p.pays.charAt(0).toLowerCase() + p.pays.slice(1))}</p>`}).join("")}${priceTable(keys)}
       ${n.price.cheap ? `<div class="reply">Если дорого:\n${fmt(n.price.cheap)}</div>` : ""}<p class="hint" style="margin-top:14px">${esc(n.price.notes.join("\n"))}</p>${nav()}`;
   } else if (st === 8 && n.nfcSwitch){
     const sw = n.nfcSwitch, o = sw.opts[S.sel], hasNfc = DATA.nfc.niches.some(x => x.id === n.id);
@@ -369,7 +373,10 @@ function carryHtml(){
   const c = S.carry; if (!c) return "";
   return `<div class="reply" style="margin:0 0 20px"><small style="margin:0 0 6px">Клиент: «${esc(c.label)}» → скажите:</small>${fmt(c.reply)}${c.extra && c.extra.length ? `<small>${esc(c.extra.join("\n"))}</small>` : ""}</div>`;
 }
-function prodReply(o, extra){return `<div class="reply"><b>${esc(nameOf(o.product))} · ${esc(priceOf(o.product))}</b>\n${fmt(o.say)}${extra && extra.length ? `<small>${esc(extra.join("\n"))}</small>` : ""}</div>`}
+function prodReply(o, extra){return `<div class="reply"><b>${esc(nameOf(o.product))} · ${esc(priceOf(o.product))}</b>\n${fmt(o.say)}${incHtml(o.product)}${extra && extra.length ? `<small>${esc(extra.join("\n"))}</small>` : ""}</div>`}
+// что входит в цену: includes — список на экране, includesSay — та же мысль одной фразой для разговора
+const incHtml = k => {const p = DATA.site.prices[k]; return p && p.includes ? `<div class="inc"><span>Что входит:</span><ul>${p.includes.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""};
+const shortName = k => nameOf(k).replace(/\s*\([^)]*\)/g, "").split(":")[0];
 const nameOf = k => (DATA.site.prices[k] || {}).name || "";
 const priceOf = k => {const p = DATA.site.prices[k]; return p ? p.once + (p.month && p.month !== "—" ? " + " + p.month + " в месяц" : "") : ""};
 function chosen(){const p = S.picks.slice(0, 2); if (p.length) return p; const f = niche().final; return f ? [Object.assign({}, f)] : []}
