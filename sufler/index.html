@@ -109,6 +109,8 @@ table.pr td.n{white-space:nowrap;font-weight:600}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
 .res{margin-top:12px}.res .seg button{padding:6px 12px;font-size:14px}
 @media(max-width:600px){table.pr td.n{white-space:normal}}
+#plan{margin-bottom:14px}.toast{width:max-content;max-width:calc(100vw - 32px);border-radius:20px}
+a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .place a{color:inherit;white-space:nowrap}
 .place{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.place b{flex:1 1 180px}
 .opts.tight{margin-top:10px}
@@ -328,7 +330,8 @@ function vHome(){
   return `<h1>Что продаём?</h1><p class="lead">Выберите продукт, потом нишу. Дальше суфлёр ведёт по звонку: что сказать, что ответил клиент, что предложить.</p>
   <div class="tiles"><button class="tile" data-m="site"><b>Сайты и боты</b><span>${DATA.site.niches.length} ниш · визитка, сайт с записью, Telegram-боты, ИИ-ассистент</span></button>
   <button class="tile" data-m="nfc"><b>NFC-метки для отзывов</b><span>${DATA.nfc.niches.length} ниш · звонок сразу администратору</span></button>
-  <button class="tile" data-goto="base"><b>База</b><span>Загрузить таблицу мест, звонить по списку и записывать, что ответили</span></button></div>`;
+  <button class="tile" data-goto="base"><b>База</b><span>Загрузить таблицу мест, звонить по списку и записывать, что ответили</span></button></div>
+  <div class="card sec" style="padding:18px 22px"><div class="seg" id="theme" style="align-items:center"><b style="margin-right:8px">Тема</b>${[["light","Светлая"],["dark","Тёмная"],["auto","Как на устройстве"]].map(([k, t]) => `<button data-theme-set="${k}" class="${!D.custom && D.preset === k ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
 }
 function vNiche(){
   const list = S.mode === "site" ? DATA.site.niches : DATA.nfc.niches;
@@ -360,7 +363,7 @@ const telHref = s => "tel:" + String(s || "").split(/[,;]/)[0].replace(/[^\d+]/g
 const scoreOf = p => (p.sc || []).reduce((a, x) => a + (x || 0), 0);
 const scoreDone = p => (p.sc || []).filter(x => x != null).length;
 const levelOf = p => (p.rm || []).some(Boolean) ? "Убрать из списка" : scoreDone(p) < IDEAS.base.score.length ? "Поставлены не все баллы" : IDEAS.base.levels.find(l => scoreOf(p) >= l[0])[1];
-const PF = [["name","Название"],["city","Город"],["phone","Рабочий телефон"],["owner","Имя владельца"],["link","Ссылки на 2ГИС и ВК"],["sells","Что продаёт дороже всего"],["complaints","На что жалуются в отзывах"],["happened","Что у него случилось"],["topic","Какой темой начну (фраза после «я делаю сайты»)"],["question","Какой вопрос задам"],["offer","Что предложу, если будет интерес"]];
+const PF = [["name","Название"],["city","Город"],["phone","Рабочий телефон"],["owner","Имя владельца"],["link","Ссылки на 2ГИС и ВК"],["topic","Чем начать (фраза после «я делаю сайты»)"],["question","Какой вопрос задать"],["offer","Что предложить"],["why","Почему это предложить"],["offer2","Что ещё предложить"],["happened","Что у них случилось"],["prices","Цены"],["sells","Что продают дороже всего"],["praise","Что хвалят"],["complaints","На что жалуются"],["fresh","Что нового"],["checked","Проверено"],["doubt","Не подтверждено"]];
 const promptText = () => IDEAS.base.prompt.replace("[название]", () => P.name || "[название]").replace("[город]", () => P.city || "[город]").replace("[ссылка на 2ГИС и ВК]", () => P.link || "[ссылка на 2ГИС и ВК]");
 function scoreText(){return `${scoreOf(P)} из ${IDEAS.base.score.length * 2} · ${levelOf(P)}`}
 function vBase(){
@@ -371,19 +374,25 @@ function vBase(){
   <div class="card sec"><h2>1. Сразу убрать</h2><p class="hint">Подходит хоть один пункт — не звоним.</p>${B.remove.map((t, i) => `<label class="chk"><input type="checkbox" data-rm="${i}" ${(P.rm || [])[i] ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>
   <div class="card sec"><h2>2. Поставить баллы</h2>${B.score.map(([t, o], i) => `<div class="srow"><b>${esc(t)}</b><div class="seg">${o.map((x, k) => `<button data-sc="${i}:${k}" class="${(P.sc || [])[i] === k ? "on" : ""}">${k} · ${esc(x)}</button>`).join("")}</div></div>`).join("")}<p class="total" id="pTotal">${esc(scoreText())}</p><p class="muted">9–12: звоним первыми. 6–8: сначала узнаём больше. До 5: пока не звоним. ${esc(B.note)}</p></div>
   <div class="card sec"><h2>3. Узнать о месте, 5–10 минут</h2><table class="pr"><tr><th>Где смотреть</th><th>Что искать</th></tr>${B.where.map(w => `<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td></tr>`).join("")}</table><p class="muted">${esc(B.limit)}</p></div>
-  <div class="card sec"><h2>4. Карточка места</h2><div class="two"><label class="fld">Ниша<select data-p="niche"><option value="">выберите</option>${DATA.site.niches.map(n => `<option ${P.niche === n.id ? "selected" : ""}>${esc(n.id)}</option>`).join("")}</select></label>${PF.map(([k, t]) => `<label class="fld">${t}<input data-p="${k}" value="${esc(P[k] || "")}"></label>`).join("")}</div>
+  <div class="card sec"><h2>4. Карточка места</h2><div class="two"><label class="fld">Ниша<select data-p="niche"><option value="">выберите</option>${DATA.site.niches.map(n => `<option ${P.niche === n.id ? "selected" : ""}>${esc(n.id)}</option>`).join("")}</select></label>${PF.map(([k, t]) => `<label class="fld">${t}<input data-p="${k}" ${/^offer/.test(k) ? 'list="dlProd"' : ""} value="${esc(P[k] || "")}"></label>`).join("")}</div><datalist id="dlProd">${IDEAS.table.products.map(t => `<option>${esc(t)}</option>`).join("")}</datalist>
     <div class="nav"><button class="btn" data-pact="clear">Новая карточка</button><span class="sp"></span>${P.id ? "" : '<button class="btn" data-pact="save">Добавить в базу</button>'}<button class="btn pri" data-pact="call">Начать звонок</button></div></div>
   <div class="card sec"><h2>5. Запрос для Claude</h2><p class="hint" id="pPrompt">${esc(promptText())}</p><button class="btn" data-pact="prompt">Скопировать запрос</button><p class="muted">Название, город и ссылки подставятся из карточки. Факты перед звонком перепроверьте.</p></div>`;
+}
+/* браузер даёт сайту около 5 млн знаков на всё */
+function roomText(){
+  let u = 0; for (let i = 0; i < localStorage.length; i++){const k = localStorage.key(i); u += k.length + localStorage.getItem(k).length}
+  const all = BS.list.reduce((a, b) => a + b.places.length, 0), pc = u / 5242880 * 100, one = all ? Math.max(600, JSON.stringify(BS).length / all) : 1600;
+  return `Мест в базах: ${all}. Память браузера занята на ${pc < 1 ? "1% или меньше" : Math.round(pc) + "%"}, поместится ещё примерно ${Math.max(0, Math.floor((5242880 - u) / one / 100) * 100).toLocaleString("ru-RU")} мест.`;
 }
 function basesHtml(){
   const b = curBase(), all = b ? b.places : [], f = FILTERS.find(x => x[0] === BF), list = sortPlaces(all.filter(f[2]));
   return `<div class="card sec"><h2>Мои базы</h2>
     ${BS.list.length ? `<div class="seg">${BS.list.map(x => `<button data-base="${x.id}" class="${x.id === BS.cur ? "on" : ""}">${esc(x.name)} · ${x.places.length}</button>`).join("")}</div>` : '<p class="hint">Пока ни одной базы. Загрузите файл Excel или CSV: названия, телефоны и остальные столбцы суфлёр найдёт сам.</p>'}
-    <div class="opts"><button class="btn pri" data-pact="file">Загрузить таблицу</button><button class="btn" data-pact="paste">Вставить из таблицы</button>${b ? '<button class="btn" data-pact="export">Скачать базу</button><button class="btn" data-pact="delbase">Удалить базу</button>' : ""}</div>
+    <div class="opts"><button class="btn pri" data-pact="file">Загрузить таблицу</button><button class="btn" data-pact="paste">Вставить из таблицы</button><a class="btn" href="shablon-bazy.xlsx" download="Шаблон базы.xlsx">Скачать шаблон</a>${b ? '<button class="btn" data-pact="export">Скачать базу</button><button class="btn" data-pact="delbase">Удалить базу</button>' : ""}</div>
     <input type="file" id="bFile" accept=".xlsx,.csv,.tsv,.txt" hidden>${importHtml()}
-    <p class="muted" style="margin-bottom:0">Базы хранятся только в этом браузере: в интернет они не попадают, на другом устройстве их не видно. Раз в день скачивайте базу, чтобы не потерять.</p></div>
+    <p class="muted" style="margin-bottom:0">Базы хранятся только в этом браузере: в интернет они не попадают, на другом устройстве их не видно. Раз в день скачивайте базу, чтобы не потерять.<br>${esc(roomText())}</p></div>
   ${b ? `<div class="card sec"><h2>${esc(b.name)}</h2><div class="seg">${FILTERS.map(([k, t, fn]) => `<button data-bf="${k}" class="${BF === k ? "on" : ""}">${t} · ${all.filter(fn).length}</button>`).join("")}</div>
-    <div style="margin-top:12px">${list.slice(0, BN).map(p => `<div class="place"><b>${esc(p.name)}<br><small class="muted" style="font-weight:400">${esc([p.status, p.next && "связаться " + dayRu(p.next), p.owner, p.contact, p.note].filter(Boolean).join(" · ") || [scoreDone(p) ? scoreOf(p) + " б." : "", p.reviews && "оценок: " + p.reviews, p.instead].filter(Boolean).join(" · "))}</small></b>${p.phone ? `<a href="${esc(telHref(p.phone))}">${esc(p.phone)}</a>` : ""}<button class="btn pri" data-pcall="${p.id}">Звонок</button><button class="btn" data-pload="${p.id}">Карточка</button></div>`).join("") || '<p class="muted">Здесь пусто.</p>'}</div>
+    <div style="margin-top:12px">${list.slice(0, BN).map(p => `<div class="place"><b>${esc(p.name)}<br><small class="muted" style="font-weight:400">${esc([p.status, p.next && "связаться " + dayRu(p.next), p.owner, p.contact, p.note].filter(Boolean).join(" · ") || [scoreDone(p) ? scoreOf(p) + " б." : "", p.niche, p.reviews && "оценок: " + p.reviews, prodIdx(p.offer) >= 0 ? "предложить: " + IDEAS.table.products[prodIdx(p.offer)] : p.instead].filter(Boolean).join(" · "))}</small></b>${p.phone ? `<a href="${esc(telHref(p.phone))}">${esc(p.phone)}</a>` : ""}<button class="btn pri" data-pcall="${p.id}">Звонок</button><button class="btn" data-pload="${p.id}">Карточка</button></div>`).join("") || '<p class="muted">Здесь пусто.</p>'}</div>
     ${list.length > BN ? `<button class="btn" data-pact="more">Показать ещё ${Math.min(30, list.length - BN)}</button>` : ""}</div>` : ""}`;
 }
 /* ---------- Загрузка таблиц: xlsx, csv или вставка ---------- */
@@ -391,17 +400,39 @@ function importHtml(){
   if (!IMP) return "";
   if (IMP.paste) return `<label class="fld" style="margin-top:14px">Скопируйте ячейки вместе с заголовками и вставьте сюда<textarea id="bPaste" style="min-height:120px"></textarea></label><button class="btn" data-pact="parse">Прочитать</button>`;
   const n = IMP.sheets.reduce((a, s) => a + (s.on ? s.places.length : 0), 0);
+  const got = IMP.sheets.filter(s => s.on).flatMap(s => s.places), cnt = f => got.filter(f).length, w = [];
+  const bad = [...new Set(got.map(p => p.badNiche).filter(Boolean))], badP = [...new Set(got.flatMap(p => [p.offer, p.offer2]).filter(x => x && prodIdx(x) < 0))];
+  const ns = {}; got.forEach(p => {if (p.niche) ns[p.niche] = (ns[p.niche] || 0) + 1});
+  if (bad.length) w.push("Не узнал ниши: " + bad.slice(0, 4).join(", ") + ". Выберите нишу для них ниже.");
+  if (badP.length) w.push("Не узнал услуги: " + badP.slice(0, 4).join(", ") + ".");
+  for (const [k, t] of [["phone","телефона"],["topic","темы для начала"],["offer","услуги, которую предложить"]]){const c = cnt(p => !p[k]); if (c) w.push(`Без ${t}: ${c} из ${got.length}.`)}
   return `<div class="reply" style="white-space:normal"><b>Нашёл мест: ${n}</b>
+    ${Object.keys(ns).length ? `<small>Ниши из таблицы: ${esc(Object.entries(ns).map(x => x.join(" — ")).join(", "))}</small>` : ""}<small>${w.length ? esc(w.join(" ")) : "Таблица заполнена по стандарту."}</small>
     ${IMP.sheets.length > 1 ? IMP.sheets.map((s, i) => `<label class="chk"><input type="checkbox" data-sheet="${i}" ${s.on ? "checked" : ""}><span>${esc(s.name)} · ${s.places.length}</span></label>`).join("") : ""}
     <small>Например: ${esc(IMP.sheets.filter(s => s.on).flatMap(s => s.places).slice(0, 2).map(p => [p.name, p.phone].filter(Boolean).join(", ")).join("; "))}</small>
-    <div class="two" style="margin-top:12px"><label class="fld">Как назвать базу<input id="bName" value="${esc(IMP.name)}"></label><label class="fld">Ниша<select id="bNiche"><option value="">выберите</option>${DATA.site.niches.map(x => `<option ${IMP.niche === x.id ? "selected" : ""}>${esc(x.id)}</option>`).join("")}</select></label></div>
+    <div class="two" style="margin-top:12px"><label class="fld">Как назвать базу<input id="bName" value="${esc(IMP.name)}"></label><label class="fld">Ниша для мест, где она не указана<select id="bNiche"><option value="">выберите</option>${DATA.site.niches.map(x => `<option ${IMP.niche === x.id ? "selected" : ""}>${esc(x.id)}</option>`).join("")}</select></label></div>
     <small style="margin:0 0 10px">Если база с таким названием уже есть, новые места добавятся, а ваши записи останутся.</small>
     <button class="btn pri" data-pact="doimport">Загрузить</button> <button class="btn" data-pact="noimport">Отмена</button></div>`;
 }
-const EXP = [...[["name","Название"],["niche","Ниша"],["city","Город"],["phone","Рабочий телефон"],["status","Итог"],["owner","Имя владельца"],["contact","Контакт главного"],["next","Когда связаться"],["note","Что ответили"],["reviews","Оценок"],["rating","Рейтинг"],["addr","Адрес"],["instead","Вместо сайта"],["link","Ссылки"]], ["sells","Что продаёт дороже всего"],["complaints","На что жалуются в отзывах"],["happened","Что у него случилось"],["topic","Какой темой начну"],["question","Какой вопрос задам"],["offer","Что предложу, если будет интерес"],["sc","Баллы"],["rm","Убрать"],["hist","История"]];
-const GUESS = [["owner",/владел|главн|лпр|директор/i],["phone",/телефон|^тел\b|^номер/i],["name",/^(назван|место|компан|студия|аккаунт|салон|бизнес)/i],["status",/^(статус|итог)/i],["reviews",/^(оцен|отзыв|кол.*(оцен|отзыв))/i],["rating",/рейтинг/i],["addr",/адрес/i],["city",/город/i],["niche",/ниша/i],["instead",/вместо сайта/i],["happened",/почему|зацепк/i],["note",/заметк|что дальше|комментар/i],["link",/^(2гис|ссылк|яндекс|карт)/i]];
+/* Стандарт базы: столбцы и их порядок. Меняешь тут — поменяй в shablon-bazy.xlsx и standart-bazy.md */
+const SCN = ["деньги","поток","проблема","вкладывают","владелец","тема"];
+const EXP = [["name","Название"],["niche","Ниша"],["city","Город"],["phone","Рабочий телефон"],["owner","Имя владельца"],["contact","Контакт главного"],["topic","Чем начать"],["question","Какой вопрос задать"],["offer","Что предложить"],["why","Почему это предложить"],["offer2","Что ещё предложить"],["happened","Что у них случилось"],["prices","Цены"],["sells","Что продают дороже всего"],["praise","Что хвалят"],["complaints","На что жалуются"],["fresh","Что нового"],["instead","Вместо сайта"],["rating","Рейтинг"],["reviews","Оценок"],["addr","Адрес"],["link","Ссылки"],...SCN.map((t, i) => ["sc" + i, "Балл: " + t]),["rm","Убрать"],["checked","Проверено"],["doubt","Не подтверждено"],["status","Итог"],["next","Когда связаться"],["note","Что ответили"],["hist","История"],["learned","Что узнал"]];
+const GUESS = [["owner",/владел|главн|лпр|директор/i],["phone",/телефон|^тел\b|^номер/i],["name",/^(назван|место|компан|студия|аккаунт|салон|бизнес)/i],["status",/^(статус|итог)/i],["reviews",/^(оцен|отзыв|кол.*(оцен|отзыв))/i],["rating",/рейтинг/i],["addr",/адрес/i],["city",/город/i],["niche",/ниша/i],["instead",/вместо сайта/i],["happened",/почему|зацепк|случилось/i],["prices",/^цен/i],["sells",/дороже всего/i],["note",/заметк|что дальше|комментар/i],["link",/^(2гис|ссылк|яндекс|карт)/i]];
 const headKey = t => {const s = String(t || "").trim(); if (!s) return null; const e = EXP.find(x => x[1].toLowerCase() === s.toLowerCase()); if (e) return e[0]; const g = GUESS.find(x => x[1].test(s)); return g ? g[0] : null};
-const dateIso = v => {const s = String(v).trim(); let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/); if (m) return m[0]; m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""};
+const dateIso = v => {const s = String(v).trim(); if (/^[45]\d{4}(\.\d+)?$/.test(s)) return new Date(Math.round((+s - 25569) * 864e5)).toISOString().slice(0, 10); let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/); if (m) return m[0]; m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""};
+const low = s => String(s || "").toLowerCase().replace(/ё/g, "е").trim();
+function nicheId(s){
+  const v = low(s), l = DATA.site.niches; if (!v) return "";
+  const n = l.find(x => low(x.id) === v || low(x.title) === v) || (v.length > 3 && (l.find(x => low(x.id).startsWith(v) || v.startsWith(low(x.id))) || l.find(x => low(x.title).includes(v.slice(0, 7))))); return n ? n.id : "";
+}
+/* название услуги из таблицы → номер в site.prices, -1 если не узнали */
+function prodIdx(s){
+  const v = low(s); if (!v) return -1;
+  const i = IDEAS.table.products.findIndex(x => low(x) === v); if (i >= 0) return i;
+  const j = DATA.site.prices.findIndex(p => low(p.name) === v); if (j >= 0) return j;
+  const g = [[7,/калькул/],[5,/ассистент|отвечает|(^|[^а-я])ии([^а-я]|$)/],[6,/приложен/],[4,/курс/],[3,/возвра/],[8,/поддерж/],[2,/бот/],[1,/запис/],[0,/визитк|сайт/]].find(x => x[1].test(v)); return g ? g[0] : -1;
+}
+const rmText = p => (p.rm || []).map((x, i) => x ? IDEAS.table.remove[i] : "").filter(Boolean).join(", ");
 function rowsToPlaces(rows){
   let head = null, raw = null; const out = [];
   for (const r of rows){
@@ -415,9 +446,12 @@ function rowsToPlaces(rows){
     if (p.owner && !p.contact){const m = p.owner.match(/(\+?\d[\d\s()\-]{8,}\d|@\w{3,})/); if (m){p.contact = m[1]; p.owner = p.owner.replace(m[1], "").replace(/[,;:\s]+$/, "").trim()}}
     if (p.next) p.next = dateIso(p.next);
     if (p.sc) p.sc = p.sc.split("-").map(x => x === "" || x === "_" ? null : +x);
-    if (p.rm) p.rm = p.rm.split("-").map(x => x === "1");
+    if (SCN.some((_, i) => p["sc" + i] != null)) p.sc = SCN.map((_, i) => {const x = parseInt(p["sc" + i]); delete p["sc" + i]; return x >= 0 && x <= 2 ? x : null});
+    if (p.rm){const t = low(p.rm); p.rm = /^[01](-[01])*$/.test(t) ? t.split("-").map(x => x === "1") : IDEAS.table.remove.map(x => t.includes(low(x))); if (!p.rm.some(Boolean)){if (!/^(нет|0|-)/.test(t)) extra.push(["Убрать", t]); delete p.rm}}
+    if (p.checked) p.checked = dateIso(p.checked) || p.checked;
+    if (p.niche){const id = nicheId(p.niche); if (id) p.niche = id; else {p.badNiche = p.niche; delete p.niche}}
     if (p.hist){p.log = p.hist.split(" | ").map(x => ({t: x})); delete p.hist}
-    if (p.reviews && !p.sc){const n = parseInt(p.reviews.replace(/\s/g, "")); if (n >= 0) p.sc = [null, n >= 60 ? 2 : n >= 20 ? 1 : 0, null, null, null, null]}
+    if (p.reviews && (!p.sc || p.sc[1] == null)){const n = parseInt(p.reviews.replace(/\s/g, "")); if (n >= 0){p.sc = p.sc || Array(6).fill(null); p.sc[1] = n >= 60 ? 2 : n >= 20 ? 1 : 0}}
     if (extra.length) p.extra = extra;
     out.push(p);
   }
@@ -470,7 +504,7 @@ function setImport(name, sheets){
   if (!s.length){IMP = null; toast("Не нашёл мест: нужен столбец «Название» или «Место» и ещё хотя бы один"); return render()}
   s.forEach((x, i) => x.on = i === 0);
   const guess = DATA.site.niches.find(n => (name + " " + s[0].name).toLowerCase().includes(n.id.toLowerCase().slice(0, 6)));
-  IMP = {name: s.length > 1 ? s[0].name : name, niche: guess ? guess.id : "", sheets: s}; render();
+  IMP = {name: s.length > 1 ? s[0].name : name, niche: guess ? guess.id : (s[0].places.some(p => p.badNiche) ? "" : s[0].places[0].niche || ""), sheets: s}; render();
 }
 async function readFile(f){
   const name = f.name.replace(/\.[^.]+$/, "");
@@ -485,23 +519,25 @@ const normKey = p => String(p.name).toLowerCase().replace(/\s+/g, " ").trim(), n
 function doImport(){
   const name = $("#bName").value.trim() || "База", niche = $("#bNiche").value, add = IMP.sheets.filter(s => s.on).flatMap(s => s.places);
   if (!add.length) return toast("Отметьте хотя бы один лист");
-  let b = BS.list.find(x => x.name.toLowerCase() === name.toLowerCase()), n = 0;
+  const back = JSON.stringify(BS); let b = BS.list.find(x => x.name.toLowerCase() === name.toLowerCase()), n = 0;
   if (!b) BS.list.push(b = {id: uid(), name, niche, places: []});
   b.niche = niche || b.niche;
   for (const p of add){
-    const old = b.places.find(x => normKey(x) === normKey(p) && (!normTel(x) || !normTel(p) || normTel(x) === normTel(p)));
+    delete p.badNiche; const old = b.places.find(x => normKey(x) === normKey(p) && (!normTel(x) || !normTel(p) || normTel(x) === normTel(p)));
     if (old){for (const k in p) if (old[k] == null || old[k] === "") old[k] = p[k]}
     else {b.places.push(Object.assign({id: uid() + n, niche: b.niche}, p)); n++}
   }
-  BS.cur = b.id; BF = "todo"; BN = 30; IMP = null; if (basesSave()) toast(`Готово, новых мест: ${n}`); render();
+  BS.cur = b.id; BF = "todo"; BN = 30;
+  if (!basesSave()){BS = JSON.parse(back); return render()}   // не влезло: прежние базы не трогаем
+  IMP = null; toast(`Готово, новых мест: ${n}`); render();
 }
 function exportBase(){
   const b = curBase(), learn = store.get("learn", []), extra = [...new Set(b.places.flatMap(p => (p.extra || []).map(x => x[0]).filter(Boolean)))];
-  const val = (p, k) => k === "sc" ? (p.sc || []).map(x => x ?? "_").join("-") : k === "rm" ? ((p.rm || []).some(Boolean) ? Array.from(p.rm, x => x ? 1 : 0).join("-") : "") : k === "hist" ? (p.log || []).map(x => x.t).join(" | ") : p[k] || "";
+  const val = (p, k) => /^sc\d$/.test(k) ? (p.sc || [])[+k[2]] ?? "" : k === "rm" ? rmText(p) : k === "learned" ? know(p) || p.learned || "" : k === "hist" ? (p.log || []).map(x => x.t).join(" | ") : p[k] || "";
   const know = p => learn.filter(x => x.pid === p.id).flatMap(x => Object.entries(x.a).filter(y => y[1]).map(([i, t]) => IDEAS.learn.qs[i][0] + ": " + t)).join("; ");
   /* апостроф перед = + - @: иначе Excel примет текст за формулу */
   const q = s => {s = String(s); if (/^[=@]/.test(s) || /^[+\-](?![\d\s()+\-]+$)/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'};
-  const rows = [[...EXP.map(x => x[1]), "Что узнал", ...extra], ...b.places.map(p => [...EXP.map(x => val(p, x[0])), know(p), ...extra.map(e => ((p.extra || []).find(x => x[0] === e) || [])[1] || "")])];
+  const rows = [[...EXP.map(x => x[1]), ...extra], ...b.places.map(p => [...EXP.map(x => val(p, x[0])), ...extra.map(e => ((p.extra || []).find(x => x[0] === e) || [])[1] || "")])];
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n")], {type: "text/csv"}));
   a.download = b.name.replace(/[\\/:*?"<>|]/g, "") + " " + localDay() + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -525,23 +561,40 @@ function resultHtml(){
     <div style="margin-top:12px">${v("rContact", "Номер или Telegram главного", p.contact)}${v("rNext", "Когда связаться", p.next, 'type="date"')}${v("rNote", "Что ответили", p.note)}</div>
     <p class="muted" style="margin:0 0 10px;font-size:14px">${p.id ? "Всё сразу пишется в базу." : "Отметьте итог, и место появится в базе."}</p><button class="btn" data-nextplace>Следующее место</button></div>`;
 }
-function startCall(p){dayAdd("calls"); P = Object.assign({}, p); store.set("prep", P); go(Object.assign(newCall(Object.assign({}, p, {pid: p.id, city: p.city || "Пермь"})), {niche: p.niche}))}
+function startCall(p){dayAdd("calls"); P = Object.assign({}, p); store.set("prep", P); go(Object.assign(newCall(Object.assign({}, p, {pid: p.id, city: p.city || "Пермь"})), {niche: p.niche})); const at = p.topic && topicAt(p.topic); if (at) go(at)}
 function openPlace(p){P = Object.assign({}, p); store.set("prep", P); go({screen: "base"}); $("#pCard").scrollIntoView({block: "start"})}
 /* ---------- Начало с темы и вопросы после отказа ---------- */
+/* «Здравствуйте! Это …?» с именем владельца или названием места из таблицы */
+function hello(say){
+  const c = S.card || {}, nm = String(c.name || "").replace(/\s*\([^)]*\)/g, "").trim(), who = c.owner ? c.owner.trim() : nm && !/^(@|http)/.test(nm) ? "«" + nm + "»" : "";
+  return who && !/\[Имя\]/.test(say) ? say.replace(/^«Здравствуйте! Меня зовут/, () => `«Здравствуйте! Это ${who.replace(/^«(.*)»$/, "“$1”")}? Меня зовут`) : say;
+}
+const planned = () => [...new Set([S.card && S.card.offer, S.card && S.card.offer2].map(prodIdx).filter(i => i >= 0))];
+function planSay(k){
+  const n = niche(), all = n.branches.flatMap(b => b.opts.flatMap(o => [o, ...(o.sub || [])])).concat(n.final || []), x = all.find(o => o.product === k && o.say);
+  return {product: k, say: x ? x.say : `«По тому, что вы рассказали, вам подойдёт ${shortName(k).replace(/^(?!Telegram)./, x => x.toLowerCase())}.»`, extra: k === prodIdx(S.card.offer) && S.card.why ? ["Почему это: " + S.card.why] : []};
+}
+/* план разговора из таблицы: вопрос и что предложить */
+function planHtml(){
+  const c = S.card || {}, ks = planned(); if (!c.question && !ks.length) return "";
+  return `<div class="reply" id="plan" style="white-space:normal;font:15px/1.5 var(--bfont)"><b>План по этому месту</b><ul class="plain" style="margin-top:6px">${c.question ? `<li>Спросить: «${esc(c.question.replace(/^[«"]|[»"]$/g, ""))}»</li>` : ""}${ks.map((k, i) => `<li>${i ? "Потом добавить" : "Предложить"}: <b>${esc(IDEAS.table.products[k])}</b>, ${esc(priceOf(k))}</li>`).join("")}${c.why ? `<li>Почему: ${esc(c.why)}</li>` : ""}${c.doubt ? `<li>Не подтверждено, сначала спросите: ${esc(c.doubt)}</li>` : ""}</ul></div>`;
+}
+/* в столбце «Чем начать» может стоять название готовой темы: тогда открываем её */
+function topicAt(t){for (const tab of ["own","news"]){const i = (tab === "own" ? IDEAS.start.own : startTopics("news")).findIndex(x => low(x.title) === low(t)); if (i >= 0) return {tab, topic: i}} return null}
 function startTopics(tab){
   const n = niche(), st = IDEAS.start;
-  if (tab === "own") return [...(S.card && S.card.topic ? [{title: "Моя тема из карточки", say: `«Здравствуйте! Меня зовут Степан, я делаю сайты. ${S.card.topic.replace(/[«»]/g, "")}»`}] : []), ...st.own];
+  if (tab === "own") return [...(S.card && S.card.topic && !IDEAS.start.own.concat(IDEAS.start.news).some(x => low(x.title) === low(S.card.topic)) ? [{title: "Для этого места", say: `«Здравствуйте! Меня зовут Степан, я делаю сайты. ${S.card.topic.replace(/^«|»$/g, "")}»`}] : []), ...st.own];
   if (tab === "news") return st.news.filter(t => !t.who || t.who.includes(n.id)).map(t => Object.assign({}, t, {say: `«Здравствуйте! Меня зовут Степан, я делаю сайты. ${t.say.replace("[сфере]", n.id === "Детейлинг" ? "детейлинге" : "вашей сфере").replace("У вас в вашей сфере", "В вашей сфере")}»`}));
   return [];
 }
 function startHtml(n, nav){
   const st = IDEAS.start, tab = S.tab || "own", list = startTopics(tab), t = list[S.topic || 0] || list[0];
-  const pr = tab === "own" && t && t.title === "Цены негде посмотреть" && ((S.card && S.card.extra) || []).find(x => /цен/i.test(x[0]) && !/^нет/i.test(x[1]));
-  const hints = t ? [pr && "Осторожно, в базе указаны цены: " + pr[1] + ". Возьмите другую тему.", t.check && "Проверьте перед звонком: " + t.check, t.only, t.leads && "Куда ведёт: " + t.leads + ".", t.src && "Откуда: " + t.src].filter(Boolean) : [];
+  const pr = tab === "own" && t && t.title === "Цены негде посмотреть" && S.card && S.card.prices && !/^нет/i.test(S.card.prices) && S.card.prices;
+  const hints = t ? [pr && "Осторожно, в базе указаны цены: " + pr + ". Возьмите другую тему.", t.check && "Проверьте перед звонком: " + t.check, t.only, t.leads && "Куда ведёт: " + t.leads + ".", t.src && "Откуда: " + t.src].filter(Boolean) : [];
   return `<p class="stage">1. Начало · ${t ? "одна тема, вопрос, пауза" : "до 15 секунд"}</p>
     <div class="seg">${[["own","У них"],["news","Новость"],["std","Обычное"]].map(([k, x]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${x}</button>`).join("")}</div>
     ${t ? `<div class="opts tight">${list.map((x, i) => `<button class="opt ${x === t ? "sel" : ""}" data-topic="${i}">${esc(x.title)}</button>`).join("")}</div>` : ""}
-    <p class="say" style="margin-top:20px">${fmt(t ? t.say : n.open.say)}</p>
+    <p class="say" style="margin-top:20px">${fmt(hello(t ? t.say : n.open.say))}</p>${planHtml()}
     ${t ? `<p class="hint">${esc([st.rule, ...hints].join("\n"))}</p>` : ""}<p class="hint">Что ответили?</p>
     <div class="opts">${t ? st.replies.map((o, i) => `<button class="opt" data-tr="${i}">${esc(o.label)}</button>`).join("") : ""}${n.open.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.label)}</button>`).join("")}<button class="opt" data-a="learn">Владелец отказал</button></div>
     <p class="hint" style="margin-top:18px">${esc((t ? st.warn + "\n" : "") + st.name)}</p>${nav(false)}`;
@@ -580,7 +633,7 @@ function siteStep(){
     h = learnHtml(n);
   } else if (st === 1){
     const o = n.hook.opts[S.sel];
-    h = `<p class="stage">2. Зацепка · только то, что есть в карточке</p><p class="say">${fmt(n.hook.say)}</p><p class="hint">${esc(n.hook.hint.join("\n"))}</p><p class="hint">Что у них вместо сайта?</p>${optsHtml(n.hook.opts, S.sel)}${reply(o)}${nav()}`;
+    h = `<p class="stage">2. Зацепка · только то, что есть в карточке</p><p class="say">${fmt(n.hook.say)}</p><p class="hint">${esc(n.hook.hint.join("\n"))}</p><p class="hint">Что у них вместо сайта?${S.card && S.card.instead ? " В базе: " + esc(S.card.instead) : ""}</p>${optsHtml(n.hook.opts, S.sel)}${reply(o)}${planHtml()}${nav()}`;
   } else if (st === 2){
     h = n.permit
       ? `<p class="stage">3. Переход к вопросам · спросите разрешение</p><p class="say">${fmt(n.permit.say)}</p><p class="hint">Что ответили?</p>${optsHtml(n.permit.opts, S.sel)}${nav(true, "")}`
@@ -597,7 +650,7 @@ function siteStep(){
     else if (o && o.extra && o.extra.length) res = `<div class="reply"><small>${esc(o.extra.join("\n"))}</small></div>`;
     const done = o && (o.product != null || (o.sub && o.sub.length && S.ssel != null));
     h = `<p class="stage">Вопрос ${b.n} из ${n.branches.length} · ${esc(b.topic)}</p><p class="say">${fmt(b.ask)}</p>
-      <div class="opts">${b.opts.map((x, i) => `<button class="opt yes ${sel === i ? "sel" : ""}" data-b="${i}">${esc(x.label)}</button>`).join("")}</div>${res}
+      <div class="opts">${b.opts.map((x, i) => `<button class="opt yes ${sel === i ? "sel" : ""}" data-b="${i}">${esc(x.label)}</button>`).join("")}</div>${res}${planHtml()}
       <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span><button class="btn" data-a="refuse">Отказ / перезвонить</button><button class="btn" data-a="toOffer">Хватит вопросов → к предложению</button>${done ? '<button class="btn pri" data-a="nextQ">Следующий вопрос</button>' : ""}</div>`;
   } else if (st === 4){
     const picks = chosen();
@@ -649,7 +702,7 @@ const incHtml = k => {const p = DATA.site.prices[k]; return p && p.includes ? `<
 const shortName = k => nameOf(k).replace(/\s*\([^)]*\)/g, "").split(":")[0];
 const nameOf = k => (DATA.site.prices[k] || {}).name || "";
 const priceOf = k => {const p = DATA.site.prices[k]; return p ? p.once + (p.month && p.month !== "—" ? " + " + p.month + " в месяц" : "") : ""};
-function chosen(){const p = S.picks.slice(0, 2); if (p.length) return p; const f = niche().final; return f ? [Object.assign({}, f)] : []}
+function chosen(){const p = S.picks.slice(0, 2); if (p.length) return p; if (S.mode === "site" && planned().length) return planned().map(planSay); const f = niche().final; return f ? [Object.assign({}, f)] : []}
 
 /* NFC: шаги */
 function nfcStep(){
@@ -678,7 +731,7 @@ function sideHtml(){
       <label class="fld">Телефон<input id="cPhone" value="${esc(c.phone || "")}" inputmode="tel"></label>
       <label class="fld">Город<input id="cCity" value="${esc(c.city || "Пермь")}"></label></div>
     ${S.step < 7 ? resultHtml() : ""}
-    ${(PF.slice(5).some(([k]) => c[k]) || c.extra || c.instead) ? `<div class="card" style="margin-top:12px"><h3>Что знаем о месте</h3><ul class="plain">${PF.slice(5).filter(([k]) => c[k]).map(([k, t]) => `<li><b>${esc(t.replace(/ \(.*/, ""))}:</b> ${esc(c[k])}</li>`).join("")}${[["Вместо сайта", c.instead], ...(c.extra || [])].filter(x => x[1]).map(([k, t]) => `<li><b>${esc(k || "Ещё")}:</b> ${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    ${(PF.slice(10).some(([k]) => c[k]) || c.extra || c.instead) ? `<div class="card" style="margin-top:12px"><h3>Что знаем о месте</h3><ul class="plain">${PF.slice(10).filter(([k]) => c[k]).map(([k, t]) => `<li><b>${esc(t.replace(/ \(.*/, ""))}:</b> ${esc(c[k])}</li>`).join("")}${[["Вместо сайта", c.instead], ...(c.extra || [])].filter(x => x[1]).map(([k, t]) => `<li><b>${esc(k || "Ещё")}:</b> ${esc(t)}</li>`).join("")}</ul></div>` : ""}
     <div class="card" style="margin-top:12px"><h3>Ход звонка</h3>${log}${picks}</div>
     ${about ? `<div class="card" style="margin-top:12px"><details class="side"><summary>О нише и признаки хорошего клиента</summary><p>${esc(about)}</p></details></div>` : ""}`;
 }
@@ -769,6 +822,7 @@ function countRefusal(){if (!S.refd){S.refd = true; dayAdd("refs")}}
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.id === "home") return go({screen: "home"});
+  if (t.dataset.themeSet){D.custom = null; D.preset = t.dataset.themeSet; saveDesign(); return render()}
   if (t.id === "bBase" || t.dataset.goto === "base") return go({screen: "base"});
   if (t.dataset.lall != null) return openLearn();
   if (t.dataset.lcopy != null) return copyText(learnText(store.get("learn", [])));
