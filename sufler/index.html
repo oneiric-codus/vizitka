@@ -107,6 +107,9 @@ table.pr td.n{white-space:nowrap;font-weight:600}
 .srow{border-top:1px solid var(--line);padding:12px 0}.srow b{display:block;margin-bottom:8px;font-size:15px}
 .total{font:600 24px/1.3 var(--hfont);margin:14px 0 4px}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.res{margin-top:12px}.res .seg button{padding:6px 12px;font-size:14px}
+@media(max-width:600px){table.pr td.n{white-space:normal}}
+.place a{color:inherit;white-space:nowrap}
 .place{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.place b{flex:1 1 180px}
 .opts.tight{margin-top:10px}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -170,7 +173,7 @@ details.side p{white-space:pre-line;font-size:14px;color:var(--muted)}
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = s => {let t = String(s ?? ""); const nm = (S && S.card && S.card.name) || "", ow = (S && S.card && S.card.owner) || ""; if (ow) t = t.replace(/\[Имя\]/g, () => ow); if (nm) t = t.replace(/\[(название|Название|Имя)\]/g, nm); return esc(t).replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>')};
+const fmt = s => {let t = String(s ?? ""); const nm = (S && S.card && S.card.name) || "", ow = (S && S.card && S.card.owner) || ""; if (ow) t = t.replace(/\[Имя\]/g, () => ow); if (nm) t = t.replace(/\[(название|Название|Имя)\]/g, nm); if (S && S.card && S.card.reviews) t = t.replace("[60]", S.card.reviews); if (S && S.card && S.card.rating) t = t.replace("[4,8]", String(S.card.rating).replace(".", ",")); return esc(t).replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>')};
 const store = {get(k, d){try{const v = localStorage.getItem(k); return v ? JSON.parse(v) : d}catch(e){return d}}, set(k, v){try{localStorage.setItem(k, JSON.stringify(v)); return true}catch(e){return false}}};
 let DATA = null, IDEAS = null;
 let S = {screen: "home"};
@@ -288,17 +291,27 @@ function openMessages(){
     DATA.site.messages.map((m, i) => `<div class="msg"><b>${esc(m.when)}</b><p>${fmt(m.text)}</p>${/^«/.test(m.text) ? `<button class="btn" data-copym="${i}">Скопировать</button>` : ""}</div>`).join(""));
   const inp = $("#mName"); inp.oninput = () => {S.card = Object.assign({}, S.card, {name: inp.value}); const v = inp.value; openMessages(); const x = $("#mName"); x.focus(); x.setSelectionRange(v.length, v.length)};
 }
+const GOAL = 10; // звонков в день
 const today = () => new Date().toISOString().slice(0, 10);
-function dayGet(){const d = store.get("day", {}); return d.date === today() ? d : {date: today(), calls: 0, msgs: 0, refs: 0, objs: 0, prev: d.calls || d.prev || 0}}
-function dayAdd(k){const d = dayGet(); d[k] = (d[k] || 0) + 1; daySet(d)}
-function daySet(d){store.set("day", d); dayChip()}
-function dayChip(){const d = dayGet(); $("#bDay").textContent = `Сегодня: ${d.calls} / 35 · ${d.msgs} / 15`}
+function dayGet(){const d = store.get("day", {}); return d.date === today() ? d : {date: today(), calls: 0, msgs: 0, refs: 0, objs: 0}}
+function dayAdd(k){
+  const d = dayGet(), was = bestDay(); d[k] = (d[k] || 0) + 1; daySet(d);
+  if (k !== "calls") return;
+  if (d.calls === GOAL) toast("Цель на сегодня выполнена! Дальше бонус");
+  else if (d.calls > GOAL && d.calls === was + 1) toast(`Новый рекорд: ${d.calls} зв. за день`);
+}
+/* сколько звонков было в каждый день: для рекорда и дней подряд */
+function bestDay(){return Math.max(0, ...Object.values(store.get("hist", {})))}
+function streak(){const h = store.get("hist", {}); let n = 0, t = new Date(today() + "T12:00Z"); if ((h[today()] || 0) < GOAL) t.setUTCDate(t.getUTCDate() - 1); while ((h[t.toISOString().slice(0, 10)] || 0) >= GOAL){n++; t.setUTCDate(t.getUTCDate() - 1)} return n}
+function daySet(d){store.set("day", d); const h = store.get("hist", {}); h[d.date] = d.calls; store.set("hist", h); dayChip()}
+function dayChip(){const d = dayGet(); $("#bDay").textContent = (d.calls >= GOAL ? `Цель ✓ ${d.calls}${d.calls > GOAL ? ` (+${d.calls - GOAL})` : ""}` : `Сегодня: ${d.calls} / ${GOAL}`) + ` · ${d.msgs} / 15`}
 function openDay(){
   const d = dayGet(), bar = (v, g) => `<div class="bar"><i style="width:${Math.min(100, v / g * 100)}%"></i></div>`;
-  drawer("План на день", `<p class="muted">20–60 касаний в день, например 35 звонков и 15 сообщений. Не делайте выводов после первых 10–15 контактов: результат обычно появляется ближе к 40–50.</p>
+  drawer("План на день", `<p class="muted">Цель — ${GOAL} звонков. Всё, что сверху, — бонус. Не делайте выводов после первых 10–15 контактов: результат обычно появляется ближе к 40–50.</p>
     <ul class="plain">${IDEAS.day.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    <p><b>${d.calls < 5 ? `Разминка: ${d.calls} из 5` : "Разминка пройдена"}</b>${d.prev ? `. В прошлый раз было ${d.prev} зв., сегодня сделайте на один больше: ${d.prev + 1}` : ""}</p>
-    <h3>Звонки</h3><div class="ctr"><button class="btn" data-day="calls:-1">−</button><span class="n">${d.calls}</span><button class="btn" data-day="calls:1">+</button><span class="muted">из 35</span></div>${bar(d.calls, 35)}
+    <p><b>${d.calls < 5 ? `Разминка: ${d.calls} из 5` : "Разминка пройдена"}</b></p>
+    <h3>Звонки</h3><div class="ctr"><button class="btn" data-day="calls:-1">−</button><span class="n">${d.calls}</span><button class="btn" data-day="calls:1">+</button><span class="muted">${d.calls < GOAL ? "из " + GOAL : d.calls === GOAL ? "цель выполнена" : "сверх цели: +" + (d.calls - GOAL)}</span></div>${bar(d.calls, GOAL)}
+    <p>${d.calls < GOAL ? `До цели осталось ${GOAL - d.calls}.` : `Цель есть! Следующая ступенька — ${d.calls < 12 ? 12 : d.calls < 15 ? 15 : Math.floor(d.calls / 5) * 5 + 5}.`} Рекорд: <b>${bestDay()}</b>. Дней с выполненной целью подряд: <b>${streak()}</b>.</p>
     <h3>Сообщения</h3><div class="ctr"><button class="btn" data-day="msgs:-1">−</button><span class="n">${d.msgs}</span><button class="btn" data-day="msgs:1">+</button><span class="muted">из 15</span></div>${bar(d.msgs, 15)}
     <h3>Отказы</h3><div class="ctr"><button class="btn" data-day="refs:-1">−</button><span class="n">${d.refs || 0}</span><button class="btn" data-day="refs:1">+</button><span class="muted">это нормально, их тоже считаем</span></div>
     <h3>Возражения, на которые ответил</h3><div class="ctr"><button class="btn" data-day="objs:-1">−</button><span class="n">${d.objs || 0}</span><button class="btn" data-day="objs:1">+</button></div>
@@ -315,7 +328,7 @@ function vHome(){
   return `<h1>Что продаём?</h1><p class="lead">Выберите продукт, потом нишу. Дальше суфлёр ведёт по звонку: что сказать, что ответил клиент, что предложить.</p>
   <div class="tiles"><button class="tile" data-m="site"><b>Сайты и боты</b><span>${DATA.site.niches.length} ниш · визитка, сайт с записью, Telegram-боты, ИИ-ассистент</span></button>
   <button class="tile" data-m="nfc"><b>NFC-метки для отзывов</b><span>${DATA.nfc.niches.length} ниш · звонок сразу администратору</span></button>
-  <button class="tile" data-goto="base"><b>Подготовка к звонку</b><span>Почистить базу, поставить баллы, собрать карточку места</span></button></div>`;
+  <button class="tile" data-goto="base"><b>База</b><span>Загрузить таблицу мест, звонить по списку и записывать, что ответили</span></button></div>`;
 }
 function vNiche(){
   const list = S.mode === "site" ? DATA.site.niches : DATA.nfc.niches;
@@ -325,7 +338,25 @@ function vNiche(){
 
 /* ---------- Подготовка: чистка базы, баллы, карточка места (тексты в ideas.json) ---------- */
 let P = store.get("prep", {});
-const saveP = () => store.set("prep", P);
+/* Базы: {cur, list: [{id, name, niche, places: []}]}. Живут в браузере, наружу ничего не уходит. */
+function basesLoad(){
+  const b = store.get("bases", null); if (b) return b;
+  const old = store.get("places", []); return old.length ? {cur: 1, list: [{id: 1, name: "Мои места", niche: "", places: old}]} : {cur: null, list: []};
+}
+let BS = basesLoad(), BF = "todo", BN = 30, IMP = null;
+function basesSave(){const ok = store.set("bases", BS); if (!ok) toast("Браузеру не хватило места. Скачайте базу и удалите старую"); return ok}
+const curBase = () => BS.list.find(b => b.id === BS.cur);
+const findPlace = id => {for (const b of BS.list){const p = b.places.find(x => x.id === id); if (p) return p}};
+const uid = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
+function saveP(){store.set("prep", P); const p = P.id && findPlace(P.id); if (p){Object.assign(p, P); basesSave()}}
+const isOut = p => (p.rm || []).some(Boolean) || /^(Отказ|Больше не звонить)/.test(p.status || "");
+const isDue = p => !isOut(p) && p.next && p.next <= localDay();
+const isTodo = p => !isOut(p) && !isDue(p) && !p.next && /^(|Не начато|Пример готов)$/.test(p.status || "");
+const localDay = () => {const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)};
+const dayRu = s => s ? new Date(s + "T12:00").toLocaleDateString("ru-RU", {day: "numeric", month: "long"}) : "";
+const FILTERS = [["todo","Кому звонить",isTodo],["due","Пора связаться",isDue],["wait","В работе",p => !isOut(p) && !isDue(p) && !isTodo(p)],["out","Отказ и убранные",isOut],["all","Все",() => true]];
+const sortPlaces = l => l.slice().sort((a, b) => scoreOf(b) - scoreOf(a) || (parseInt(b.reviews) || 0) - (parseInt(a.reviews) || 0));
+const telHref = s => "tel:" + String(s || "").split(/[,;]/)[0].replace(/[^\d+]/g, "");
 const scoreOf = p => (p.sc || []).reduce((a, x) => a + (x || 0), 0);
 const scoreDone = p => (p.sc || []).filter(x => x != null).length;
 const levelOf = p => (p.rm || []).some(Boolean) ? "Убрать из списка" : scoreDone(p) < IDEAS.base.score.length ? "Поставлены не все баллы" : IDEAS.base.levels.find(l => scoreOf(p) >= l[0])[1];
@@ -333,16 +364,169 @@ const PF = [["name","Название"],["city","Город"],["phone","Рабо
 const promptText = () => IDEAS.base.prompt.replace("[название]", () => P.name || "[название]").replace("[город]", () => P.city || "[город]").replace("[ссылка на 2ГИС и ВК]", () => P.link || "[ссылка на 2ГИС и ВК]");
 function scoreText(){return `${scoreOf(P)} из ${IDEAS.base.score.length * 2} · ${levelOf(P)}`}
 function vBase(){
-  const B = IDEAS.base, list = store.get("places", []).slice().sort((a, b) => scoreOf(b) - scoreOf(a));
-  return `<h1>Подготовка к звонку</h1><p class="lead">Сначала чистим базу и узнаём о месте побольше, потом звоним с темой, которая важна этому бизнесу.</p>
-  ${list.length ? `<div class="card sec"><h2>Мои места</h2>${list.map(p => `<div class="place"><b>${esc(p.name)}</b><span>${scoreOf(p)} · ${esc(levelOf(p))}</span><button class="btn" data-pload="${p.id}">Открыть</button><button class="btn" data-pdel="${p.id}">Удалить</button></div>`).join("")}<p class="muted">Список хранится только в этом браузере.</p></div>` : ""}
+  const B = IDEAS.base;
+  return `<h1>База</h1><p class="lead">Загрузите таблицу, звоните по списку и отмечайте итог прямо в звонке. Он сразу записывается в базу.</p>
+  ${basesHtml()}
+  <h2 id="pCard" style="margin:28px 0 0">${P.name ? "Подготовка: " + esc(P.name) : "Подготовка к звонку: новое место"}</h2>
   <div class="card sec"><h2>1. Сразу убрать</h2><p class="hint">Подходит хоть один пункт — не звоним.</p>${B.remove.map((t, i) => `<label class="chk"><input type="checkbox" data-rm="${i}" ${(P.rm || [])[i] ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>
   <div class="card sec"><h2>2. Поставить баллы</h2>${B.score.map(([t, o], i) => `<div class="srow"><b>${esc(t)}</b><div class="seg">${o.map((x, k) => `<button data-sc="${i}:${k}" class="${(P.sc || [])[i] === k ? "on" : ""}">${k} · ${esc(x)}</button>`).join("")}</div></div>`).join("")}<p class="total" id="pTotal">${esc(scoreText())}</p><p class="muted">9–12: звоним первыми. 6–8: сначала узнаём больше. До 5: пока не звоним. ${esc(B.note)}</p></div>
   <div class="card sec"><h2>3. Узнать о месте, 5–10 минут</h2><table class="pr"><tr><th>Где смотреть</th><th>Что искать</th></tr>${B.where.map(w => `<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td></tr>`).join("")}</table><p class="muted">${esc(B.limit)}</p></div>
   <div class="card sec"><h2>4. Карточка места</h2><div class="two"><label class="fld">Ниша<select data-p="niche"><option value="">выберите</option>${DATA.site.niches.map(n => `<option ${P.niche === n.id ? "selected" : ""}>${esc(n.id)}</option>`).join("")}</select></label>${PF.map(([k, t]) => `<label class="fld">${t}<input data-p="${k}" value="${esc(P[k] || "")}"></label>`).join("")}</div>
-    <div class="nav"><button class="btn" data-pact="clear">Новая карточка</button><span class="sp"></span><button class="btn" data-pact="save">Сохранить место</button><button class="btn pri" data-pact="call">Начать звонок</button></div></div>
+    <div class="nav"><button class="btn" data-pact="clear">Новая карточка</button><span class="sp"></span>${P.id ? "" : '<button class="btn" data-pact="save">Добавить в базу</button>'}<button class="btn pri" data-pact="call">Начать звонок</button></div></div>
   <div class="card sec"><h2>5. Запрос для Claude</h2><p class="hint" id="pPrompt">${esc(promptText())}</p><button class="btn" data-pact="prompt">Скопировать запрос</button><p class="muted">Название, город и ссылки подставятся из карточки. Факты перед звонком перепроверьте.</p></div>`;
 }
+function basesHtml(){
+  const b = curBase(), all = b ? b.places : [], f = FILTERS.find(x => x[0] === BF), list = sortPlaces(all.filter(f[2]));
+  return `<div class="card sec"><h2>Мои базы</h2>
+    ${BS.list.length ? `<div class="seg">${BS.list.map(x => `<button data-base="${x.id}" class="${x.id === BS.cur ? "on" : ""}">${esc(x.name)} · ${x.places.length}</button>`).join("")}</div>` : '<p class="hint">Пока ни одной базы. Загрузите файл Excel или CSV: названия, телефоны и остальные столбцы суфлёр найдёт сам.</p>'}
+    <div class="opts"><button class="btn pri" data-pact="file">Загрузить таблицу</button><button class="btn" data-pact="paste">Вставить из таблицы</button>${b ? '<button class="btn" data-pact="export">Скачать базу</button><button class="btn" data-pact="delbase">Удалить базу</button>' : ""}</div>
+    <input type="file" id="bFile" accept=".xlsx,.csv,.tsv,.txt" hidden>${importHtml()}
+    <p class="muted" style="margin-bottom:0">Базы хранятся только в этом браузере: в интернет они не попадают, на другом устройстве их не видно. Раз в день скачивайте базу, чтобы не потерять.</p></div>
+  ${b ? `<div class="card sec"><h2>${esc(b.name)}</h2><div class="seg">${FILTERS.map(([k, t, fn]) => `<button data-bf="${k}" class="${BF === k ? "on" : ""}">${t} · ${all.filter(fn).length}</button>`).join("")}</div>
+    <div style="margin-top:12px">${list.slice(0, BN).map(p => `<div class="place"><b>${esc(p.name)}<br><small class="muted" style="font-weight:400">${esc([p.status, p.next && "связаться " + dayRu(p.next), p.owner, p.contact, p.note].filter(Boolean).join(" · ") || [scoreDone(p) ? scoreOf(p) + " б." : "", p.reviews && "оценок: " + p.reviews, p.instead].filter(Boolean).join(" · "))}</small></b>${p.phone ? `<a href="${esc(telHref(p.phone))}">${esc(p.phone)}</a>` : ""}<button class="btn pri" data-pcall="${p.id}">Звонок</button><button class="btn" data-pload="${p.id}">Карточка</button></div>`).join("") || '<p class="muted">Здесь пусто.</p>'}</div>
+    ${list.length > BN ? `<button class="btn" data-pact="more">Показать ещё ${Math.min(30, list.length - BN)}</button>` : ""}</div>` : ""}`;
+}
+/* ---------- Загрузка таблиц: xlsx, csv или вставка ---------- */
+function importHtml(){
+  if (!IMP) return "";
+  if (IMP.paste) return `<label class="fld" style="margin-top:14px">Скопируйте ячейки вместе с заголовками и вставьте сюда<textarea id="bPaste" style="min-height:120px"></textarea></label><button class="btn" data-pact="parse">Прочитать</button>`;
+  const n = IMP.sheets.reduce((a, s) => a + (s.on ? s.places.length : 0), 0);
+  return `<div class="reply" style="white-space:normal"><b>Нашёл мест: ${n}</b>
+    ${IMP.sheets.length > 1 ? IMP.sheets.map((s, i) => `<label class="chk"><input type="checkbox" data-sheet="${i}" ${s.on ? "checked" : ""}><span>${esc(s.name)} · ${s.places.length}</span></label>`).join("") : ""}
+    <small>Например: ${esc(IMP.sheets.filter(s => s.on).flatMap(s => s.places).slice(0, 2).map(p => [p.name, p.phone].filter(Boolean).join(", ")).join("; "))}</small>
+    <div class="two" style="margin-top:12px"><label class="fld">Как назвать базу<input id="bName" value="${esc(IMP.name)}"></label><label class="fld">Ниша<select id="bNiche"><option value="">выберите</option>${DATA.site.niches.map(x => `<option ${IMP.niche === x.id ? "selected" : ""}>${esc(x.id)}</option>`).join("")}</select></label></div>
+    <small style="margin:0 0 10px">Если база с таким названием уже есть, новые места добавятся, а ваши записи останутся.</small>
+    <button class="btn pri" data-pact="doimport">Загрузить</button> <button class="btn" data-pact="noimport">Отмена</button></div>`;
+}
+const EXP = [...[["name","Название"],["niche","Ниша"],["city","Город"],["phone","Рабочий телефон"],["status","Итог"],["owner","Имя владельца"],["contact","Контакт главного"],["next","Когда связаться"],["note","Что ответили"],["reviews","Оценок"],["rating","Рейтинг"],["addr","Адрес"],["instead","Вместо сайта"],["link","Ссылки"]], ["sells","Что продаёт дороже всего"],["complaints","На что жалуются в отзывах"],["happened","Что у него случилось"],["topic","Какой темой начну"],["question","Какой вопрос задам"],["offer","Что предложу, если будет интерес"],["sc","Баллы"],["rm","Убрать"],["hist","История"]];
+const GUESS = [["owner",/владел|главн|лпр|директор/i],["phone",/телефон|^тел\b|^номер/i],["name",/^(назван|место|компан|студия|аккаунт|салон|бизнес)/i],["status",/^(статус|итог)/i],["reviews",/^(оцен|отзыв|кол.*(оцен|отзыв))/i],["rating",/рейтинг/i],["addr",/адрес/i],["city",/город/i],["niche",/ниша/i],["instead",/вместо сайта/i],["happened",/почему|зацепк/i],["note",/заметк|что дальше|комментар/i],["link",/^(2гис|ссылк|яндекс|карт)/i]];
+const headKey = t => {const s = String(t || "").trim(); if (!s) return null; const e = EXP.find(x => x[1].toLowerCase() === s.toLowerCase()); if (e) return e[0]; const g = GUESS.find(x => x[1].test(s)); return g ? g[0] : null};
+const dateIso = v => {const s = String(v).trim(); let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/); if (m) return m[0]; m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""};
+function rowsToPlaces(rows){
+  let head = null, raw = null; const out = [];
+  for (const r of rows){
+    const cells = r.map(x => String(x ?? "").trim().replace(/^'(?=[=+\-@])/, "")), keys = cells.map(headKey);
+    if (!cells.some(Boolean)) continue;
+    if (keys.includes("name") && new Set(keys.filter(Boolean)).size > 1 && cells.every(c => c.length < 60)){head = keys; raw = cells; continue}
+    if (!head) continue;
+    const p = {}, extra = [];
+    cells.forEach((v, i) => {if (!v || v === "—") return; const k = head[i]; if (k && !p[k]) p[k] = v; else if (raw[i] || v) extra.push([raw[i] || "", v])});
+    if (!p.name || cells.filter(Boolean).length < 2) continue;
+    if (p.owner && !p.contact){const m = p.owner.match(/(\+?\d[\d\s()\-]{8,}\d|@\w{3,})/); if (m){p.contact = m[1]; p.owner = p.owner.replace(m[1], "").replace(/[,;:\s]+$/, "").trim()}}
+    if (p.next) p.next = dateIso(p.next);
+    if (p.sc) p.sc = p.sc.split("-").map(x => x === "" || x === "_" ? null : +x);
+    if (p.rm) p.rm = p.rm.split("-").map(x => x === "1");
+    if (p.hist){p.log = p.hist.split(" | ").map(x => ({t: x})); delete p.hist}
+    if (p.reviews && !p.sc){const n = parseInt(p.reviews.replace(/\s/g, "")); if (n >= 0) p.sc = [null, n >= 60 ? 2 : n >= 20 ? 1 : 0, null, null, null, null]}
+    if (extra.length) p.extra = extra;
+    out.push(p);
+  }
+  return out;
+}
+function csvRows(text){
+  const line = text.split(/\r?\n/).find(x => x.trim()) || "", sep = ["\t", ";", ","].sort((a, b) => line.split(b).length - line.split(a).length)[0];
+  const rows = [[]]; let cell = "", q = false; text = text.replace(/^\ufeff/, "");
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){if (c === '"'){if (text[i + 1] === '"'){cell += c; i++} else q = false} else cell += c}
+    else if (c === '"' && !cell) q = true;
+    else if (c === sep){rows[rows.length - 1].push(cell); cell = ""}
+    else if (c === "\n"){rows[rows.length - 1].push(cell.replace(/\r$/, "")); cell = ""; rows.push([])}
+    else cell += c;
+  }
+  rows[rows.length - 1].push(cell); return rows;
+}
+async function xlsxSheets(buf){
+  const v = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder(), files = {};
+  let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("не xlsx");
+  let o = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--){
+    const nl = v.getUint16(o + 28, true); files[td.decode(u8.subarray(o + 46, o + 46 + nl))] = {m: v.getUint16(o + 10, true), s: v.getUint32(o + 20, true), o: v.getUint32(o + 42, true)};
+    o += 46 + nl + v.getUint16(o + 30, true) + v.getUint16(o + 32, true);
+  }
+  const xml = async name => {
+    const f = files[name.replace(/^\//, "")]; if (!f) return null;
+    const st = f.o + 30 + v.getUint16(f.o + 26, true) + v.getUint16(f.o + 28, true), raw = u8.subarray(st, st + f.s);
+    const txt = f.m ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text() : td.decode(raw);
+    return new DOMParser().parseFromString(txt, "application/xml");
+  };
+  const all = (x, t) => x ? [...x.getElementsByTagNameNS("*", t)] : [], txt = x => all(x, "t").filter(y => y.parentNode.localName !== "rPh").map(y => y.textContent).join("");
+  const rel = async p => Object.fromEntries(all(await xml(p), "Relationship").map(x => [x.getAttribute("Id"), x.getAttribute("Target")]));
+  const rid = x => x.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  const ss = all(await xml("xl/sharedStrings.xml"), "si").map(txt), rels = await rel("xl/_rels/workbook.xml.rels"), out = [];
+  const col = a => [...a.replace(/\d/g, "")].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+  for (const s of all(await xml("xl/workbook.xml"), "sheet")){
+    const tg = rels[rid(s)] || "", path = tg.startsWith("/") ? tg.slice(1) : "xl/" + tg, x = await xml(path); if (!x) continue;
+    const lr = await rel(path.replace(/([^/]+)$/, "_rels/$1.rels")), links = Object.fromEntries(all(x, "hyperlink").map(l => [l.getAttribute("ref"), lr[rid(l)]]));
+    out.push({name: s.getAttribute("name"), rows: all(x, "row").map(r => {const a = []; all(r, "c").forEach(c => {
+      const ref = c.getAttribute("r") || "", t = c.getAttribute("t"), val = all(c, "v")[0], s1 = t === "s" ? ss[+val?.textContent] : t === "inlineStr" ? txt(c) : val ? val.textContent : "";
+      a[ref ? col(ref) : a.length] = links[ref] && /^https?:/.test(links[ref]) && /^(|открыть|ссылка|link|2гис|карта|https?:.*)$/i.test(s1.trim()) ? links[ref] : s1}); return Array.from(a, y => y ?? "")})});
+  }
+  return out;
+}
+function setImport(name, sheets){
+  const s = sheets.map(x => ({name: x.name, places: rowsToPlaces(x.rows)})).filter(x => x.places.length);
+  if (!s.length){IMP = null; toast("Не нашёл мест: нужен столбец «Название» или «Место» и ещё хотя бы один"); return render()}
+  s.forEach((x, i) => x.on = i === 0);
+  const guess = DATA.site.niches.find(n => (name + " " + s[0].name).toLowerCase().includes(n.id.toLowerCase().slice(0, 6)));
+  IMP = {name: s.length > 1 ? s[0].name : name, niche: guess ? guess.id : "", sheets: s}; render();
+}
+async function readFile(f){
+  const name = f.name.replace(/\.[^.]+$/, "");
+  try {
+    const buf = await f.arrayBuffer();
+    if (/\.xlsx$/i.test(f.name)) return setImport(name, await xlsxSheets(buf));
+    let t; try {t = new TextDecoder("utf-8", {fatal: true}).decode(buf)} catch(e){t = new TextDecoder("windows-1251").decode(buf)}
+    setImport(name, [{name, rows: csvRows(t)}]);
+  } catch(e){console.error(e); toast("Не получилось прочитать файл. Сохраните таблицу как .xlsx или .csv")}
+}
+const normKey = p => String(p.name).toLowerCase().replace(/\s+/g, " ").trim(), normTel = p => String(p.phone || "").replace(/\D/g, "").slice(-10);
+function doImport(){
+  const name = $("#bName").value.trim() || "База", niche = $("#bNiche").value, add = IMP.sheets.filter(s => s.on).flatMap(s => s.places);
+  if (!add.length) return toast("Отметьте хотя бы один лист");
+  let b = BS.list.find(x => x.name.toLowerCase() === name.toLowerCase()), n = 0;
+  if (!b) BS.list.push(b = {id: uid(), name, niche, places: []});
+  b.niche = niche || b.niche;
+  for (const p of add){
+    const old = b.places.find(x => normKey(x) === normKey(p) && (!normTel(x) || !normTel(p) || normTel(x) === normTel(p)));
+    if (old){for (const k in p) if (old[k] == null || old[k] === "") old[k] = p[k]}
+    else {b.places.push(Object.assign({id: uid() + n, niche: b.niche}, p)); n++}
+  }
+  BS.cur = b.id; BF = "todo"; BN = 30; IMP = null; if (basesSave()) toast(`Готово, новых мест: ${n}`); render();
+}
+function exportBase(){
+  const b = curBase(), learn = store.get("learn", []), extra = [...new Set(b.places.flatMap(p => (p.extra || []).map(x => x[0]).filter(Boolean)))];
+  const val = (p, k) => k === "sc" ? (p.sc || []).map(x => x ?? "_").join("-") : k === "rm" ? ((p.rm || []).some(Boolean) ? Array.from(p.rm, x => x ? 1 : 0).join("-") : "") : k === "hist" ? (p.log || []).map(x => x.t).join(" | ") : p[k] || "";
+  const know = p => learn.filter(x => x.pid === p.id).flatMap(x => Object.entries(x.a).filter(y => y[1]).map(([i, t]) => IDEAS.learn.qs[i][0] + ": " + t)).join("; ");
+  /* апостроф перед = + - @: иначе Excel примет текст за формулу */
+  const q = s => {s = String(s); if (/^[=@]/.test(s) || /^[+\-](?![\d\s()+\-]+$)/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'};
+  const rows = [[...EXP.map(x => x[1]), "Что узнал", ...extra], ...b.places.map(p => [...EXP.map(x => val(p, x[0])), know(p), ...extra.map(e => ((p.extra || []).find(x => x[0] === e) || [])[1] || "")])];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n")], {type: "text/csv"}));
+  a.download = b.name.replace(/[\\/:*?"<>|]/g, "") + " " + localDay() + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+/* ---------- Итог звонка: пишется в базу сразу ---------- */
+function callPlace(){
+  if (S.card.pid) return findPlace(S.card.pid);
+  if (!S.card.name){toast("Сначала впишите название места"); const x = $("#cName"); if (x) x.focus(); return null}
+  let b = curBase(); if (!b){BS.list.push(b = {id: uid(), name: "Мои звонки", niche: "", places: []}); BS.cur = b.id}
+  const p = {id: uid(), name: S.card.name, city: S.card.city, phone: S.card.phone || "", owner: S.card.owner || "", niche: S.niche}; b.places.push(p); S.card.pid = p.id; basesSave(); return p;
+}
+function setResult(st){
+  const p = callPlace(); if (!p) return;
+  p.status = st; p.log = (p.log || []).filter(x => x.c !== S.callId);
+  p.log.push({c: S.callId, t: new Date().toLocaleDateString("ru-RU") + ": " + st + (p.note ? " (" + p.note + ")" : "")});
+  if (/^(Отказ|Больше не звонить)/.test(st)){p.next = ""; countRefusal()}
+  if (basesSave()) toast(`Записал: ${p.name} — ${st.toLowerCase()}`); render();
+}
+function resultHtml(){
+  const p = (S.card.pid && findPlace(S.card.pid)) || {}, v = (id, t, x, o = "") => `<label class="fld">${t}<input id="${id}" value="${esc(x || "")}" ${o}></label>`;
+  return `<div class="card res"><h3>Итог звонка</h3><div class="seg">${IDEAS.base.status.map((t, i) => `<button data-st="${i}" class="${p.status === t ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div style="margin-top:12px">${v("rContact", "Номер или Telegram главного", p.contact)}${v("rNext", "Когда связаться", p.next, 'type="date"')}${v("rNote", "Что ответили", p.note)}</div>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">${p.id ? "Всё сразу пишется в базу." : "Отметьте итог, и место появится в базе."}</p><button class="btn" data-nextplace>Следующее место</button></div>`;
+}
+function startCall(p){dayAdd("calls"); P = Object.assign({}, p); store.set("prep", P); go(Object.assign(newCall(Object.assign({}, p, {pid: p.id, city: p.city || "Пермь"})), {niche: p.niche}))}
+function openPlace(p){P = Object.assign({}, p); store.set("prep", P); go({screen: "base"}); $("#pCard").scrollIntoView({block: "start"})}
 /* ---------- Начало с темы и вопросы после отказа ---------- */
 function startTopics(tab){
   const n = niche(), st = IDEAS.start;
@@ -352,7 +536,8 @@ function startTopics(tab){
 }
 function startHtml(n, nav){
   const st = IDEAS.start, tab = S.tab || "own", list = startTopics(tab), t = list[S.topic || 0] || list[0];
-  const hints = t ? [t.check && "Проверьте перед звонком: " + t.check, t.only, t.leads && "Куда ведёт: " + t.leads + ".", t.src && "Откуда: " + t.src].filter(Boolean) : [];
+  const pr = tab === "own" && t && t.title === "Цены негде посмотреть" && ((S.card && S.card.extra) || []).find(x => /цен/i.test(x[0]) && !/^нет/i.test(x[1]));
+  const hints = t ? [pr && "Осторожно, в базе указаны цены: " + pr[1] + ". Возьмите другую тему.", t.check && "Проверьте перед звонком: " + t.check, t.only, t.leads && "Куда ведёт: " + t.leads + ".", t.src && "Откуда: " + t.src].filter(Boolean) : [];
   return `<p class="stage">1. Начало · ${t ? "одна тема, вопрос, пауза" : "до 15 секунд"}</p>
     <div class="seg">${[["own","У них"],["news","Новость"],["std","Обычное"]].map(([k, x]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${x}</button>`).join("")}</div>
     ${t ? `<div class="opts tight">${list.map((x, i) => `<button class="opt ${x === t ? "sel" : ""}" data-topic="${i}">${esc(x.title)}</button>`).join("")}</div>` : ""}
@@ -429,7 +614,7 @@ function siteStep(){
   } else if (st === 6){
     const keys = [...new Set(chosen().map(p => p.product))];
     h = `<p class="stage">6. Цена · только того, что предложили</p>${keys.map(k => {const p = DATA.site.prices[k]; return `<p class="say">«${esc(shortName(k))} — ${esc(priceOf(k))}.${p.includesSay ? ` Сюда входит: ${esc(p.includesSay)}.` : ""} Половина до начала, половина, когда всё готово. Вам подходит?»</p><p class="hint">Когда ответит, скажите и про постоянные платежи: ${esc(p.pays.charAt(0).toLowerCase() + p.pays.slice(1))}</p>`}).join("")}${priceTable(keys)}
-      ${n.price.cheap ? `<div class="reply">Если дорого:\n${fmt(n.price.cheap)}</div>` : ""}<p class="hint" style="margin-top:14px">${esc(n.price.notes.join("\n"))}</p>${nav()}`;
+      ${priceAnswer(keys)}<p class="hint" style="margin-top:14px">${esc(n.price.notes.slice(1).join("\n"))}</p>${nav()}`;
   } else if (st === 8 && n.nfcSwitch){
     const sw = n.nfcSwitch, o = sw.opts[S.sel], hasNfc = DATA.nfc.niches.some(x => x.id === n.id);
     h = `<p class="stage">Сайт не нужен · мягкий переход на NFC-метку</p><p class="say">${fmt(sw.say)}</p><p class="hint">Что ответили?</p>${optsHtml(sw.opts, S.sel)}${reply(o)}
@@ -446,6 +631,13 @@ function siteStep(){
       <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span>${n.nfcSwitch ? '<button class="btn" data-a="toSwitch">Сайт не нужен → NFC-метка</button>' : ""}<button class="btn" data-a="learn">Не хочет покупать → узнаём</button><button class="btn" data-a="copyRow">Скопировать строку для учёта</button><button class="btn" data-a="copy">Скопировать итог звонка</button><button class="btn pri" data-a="restart">Новый звонок</button></div>`;
   }
   return h;
+}
+/* что ответил на цену: дорого — убираем часть работы, нормально — предлагаем добавить */
+function priceAnswer(keys){
+  const X = IDEAS.price, first = X.items[keys[0]], wrap = (a, l) => l.map((t, i) => `«${i ? "" : a + " "}${t}»`).join("\nИли: ");
+  const body = S.sel === 0 ? wrap(X.less0, first.less) : S.sel === 1 ? wrap(X.ok0, first.more) : S.sel === 2 ? X.think : "";
+  return `<p class="hint" style="margin-top:16px">${esc(X.rule)}</p><div class="opts tight">${["Много, дороговато", "Нормально, понял", "Надо подумать"].map((t, i) => `<button class="opt ${S.sel === i ? "sel" : ""}" data-pr="${i}">${t}</button>`).join("")}</div>
+    ${body ? `<div class="reply">${esc(body)}${S.sel < 2 ? `<small>${esc(X.after)}</small>` : ""}</div>` : ""}`;
 }
 function carryHtml(){
   const c = S.carry; if (!c) return "";
@@ -485,12 +677,13 @@ function sideHtml(){
       <label class="fld">Имя владельца<input id="cOwner" value="${esc(c.owner || "")}" placeholder="спросите в начале"></label>
       <label class="fld">Телефон<input id="cPhone" value="${esc(c.phone || "")}" inputmode="tel"></label>
       <label class="fld">Город<input id="cCity" value="${esc(c.city || "Пермь")}"></label></div>
-    ${PF.slice(5).some(([k]) => c[k]) ? `<div class="card" style="margin-top:12px"><h3>Что знаем о месте</h3><ul class="plain">${PF.slice(5).filter(([k]) => c[k]).map(([k, t]) => `<li><b>${esc(t.replace(/ \(.*/, ""))}:</b> ${esc(c[k])}</li>`).join("")}</ul></div>` : ""}
+    ${S.step < 7 ? resultHtml() : ""}
+    ${(PF.slice(5).some(([k]) => c[k]) || c.extra || c.instead) ? `<div class="card" style="margin-top:12px"><h3>Что знаем о месте</h3><ul class="plain">${PF.slice(5).filter(([k]) => c[k]).map(([k, t]) => `<li><b>${esc(t.replace(/ \(.*/, ""))}:</b> ${esc(c[k])}</li>`).join("")}${[["Вместо сайта", c.instead], ...(c.extra || [])].filter(x => x[1]).map(([k, t]) => `<li><b>${esc(k || "Ещё")}:</b> ${esc(t)}</li>`).join("")}</ul></div>` : ""}
     <div class="card" style="margin-top:12px"><h3>Ход звонка</h3>${log}${picks}</div>
     ${about ? `<div class="card" style="margin-top:12px"><details class="side"><summary>О нише и признаки хорошего клиента</summary><p>${esc(about)}</p></details></div>` : ""}`;
 }
 
-function mainHtml(stepIdx, total, rise){return `<div class="card ${rise ? "rise" : ""}">${stageBar(stepIdx, total)}${carryHtml()}${S.mode === "site" ? siteStep() : nfcStep()}</div>`}
+function mainHtml(stepIdx, total, rise){return `<div class="card ${rise ? "rise" : ""}">${stageBar(stepIdx, total)}${carryHtml()}${S.mode === "site" ? siteStep() : nfcStep()}</div>${S.mode === "site" && S.step >= 7 ? resultHtml() : ""}`}
 function refreshMain(){const m = $("#mainCol"); if (!m) return; const total = S.mode === "site" ? SITE_STEPS.length : DATA.nfc.steps.length; m.innerHTML = mainHtml(S.mode === "site" ? Math.min(S.step, 7) : S.step, total, false)}
 function render(){
   const v = $("#view");
@@ -543,17 +736,32 @@ function baseClick(t){
     const [i, k] = d.sc.split(":").map(Number); P.sc = P.sc || Array(IDEAS.base.score.length).fill(null); P.sc[i] = P.sc[i] === k ? null : k; saveP();
     t.parentElement.querySelectorAll("button").forEach((x, j) => x.classList.toggle("on", P.sc[i] === j)); $("#pTotal").textContent = scoreText(); return;
   }
-  if (d.pload){P = Object.assign({}, store.get("places", []).find(p => String(p.id) === d.pload)); saveP(); return go({})}
-  if (d.pdel){const p = store.get("places", []).find(x => String(x.id) === d.pdel); store.set("places", store.get("places", []).filter(x => x !== p && String(x.id) !== d.pdel)); return render()}
+  if (d.base){BS.cur = +d.base; BN = 30; basesSave(); return render()}
+  if (d.bf){BF = d.bf; BN = 30; return render()}
+  if (d.pload) return openPlace(findPlace(+d.pload));
+  if (d.pcall){const p = findPlace(+d.pcall); if (p.niche) return startCall(p); openPlace(p); return toast("Выберите нишу в карточке")}
+  if (d.pact === "more"){BN += 30; return render()}
+  if (d.pact === "file") return $("#bFile").click();
+  if (d.pact === "paste"){IMP = {paste: true}; render(); return $("#bPaste").focus()}
+  if (d.pact === "parse") return setImport("Новая база", [{name: "Новая база", rows: csvRows($("#bPaste").value)}]);
+  if (d.pact === "noimport"){IMP = null; return render()}
+  if (d.pact === "doimport") return doImport();
+  if (d.pact === "export") return exportBase();
+  if (d.pact === "delbase"){
+    if (!t.dataset.sure){t.dataset.sure = 1; t.textContent = "Точно удалить? Записи пропадут"; return}
+    const b = curBase(); if (P.id && b.places.some(p => p.id === P.id)){P = {}; store.set("prep", P)}
+    BS.list = BS.list.filter(x => x !== b); BS.cur = BS.list[0] ? BS.list[0].id : null; basesSave(); return render();
+  }
   if (d.pact === "clear"){P = {}; saveP(); return go({})}
   if (d.pact === "prompt") return copyText(promptText());
   if (d.pact === "save"){
     if (!P.name) return toast("Впишите название места");
-    P.id = P.id || Date.now(); saveP(); store.set("places", [...store.get("places", []).filter(x => x.id !== P.id), P]); toast("Место сохранено"); return render();
+    let b = curBase(); if (!b){BS.list.push(b = {id: uid(), name: "Мои места", niche: "", places: []}); BS.cur = b.id}
+    P.id = uid(); b.places.push(Object.assign({}, P)); saveP(); toast("Место добавлено в базу"); return render();
   }
   if (d.pact === "call"){
     if (!P.niche) return toast("Выберите нишу в карточке");
-    dayAdd("calls"); return go(Object.assign(newCall(Object.assign({}, P, {city: P.city || "Пермь"})), {niche: P.niche}));
+    return startCall(P);
   }
 }
 function countRefusal(){if (!S.refd){S.refd = true; dayAdd("refs")}}
@@ -577,12 +785,20 @@ document.addEventListener("click", e => {
   if (t.id === "bPrice") return openPrices();
   if (t.id === "dClose") return closeDrawer();
   if (t.dataset.m) return go({screen: "niche", mode: t.dataset.m});
-  if (t.dataset.n) {store.set("last", {mode: S.mode, niche: t.dataset.n}); {const d = dayGet(); d.calls++; daySet(d)} return go(Object.assign(newCall({city: "Пермь"}), {mode: S.mode, niche: t.dataset.n}))}
+  if (t.dataset.n) {store.set("last", {mode: S.mode, niche: t.dataset.n}); dayAdd("calls"); return go(Object.assign(newCall({city: "Пермь"}), {mode: S.mode, niche: t.dataset.n}))}
   if (S.screen !== "call") return;
   const n = niche();
+  if (t.dataset.st != null) return setResult(IDEAS.base.status[+t.dataset.st]);
+  if (t.dataset.nextplace != null){
+    const b = curBase(), l = b ? sortPlaces(b.places.filter(p => isDue(p) && p.id !== S.card.pid)).concat(sortPlaces(b.places.filter(p => isTodo(p) && p.id !== S.card.pid))) : [];
+    if (!l.length){go({screen: "base"}); return toast("В этой базе больше некому звонить")}
+    if (!l[0].niche){openPlace(l[0]); return toast("Выберите нишу в карточке")}
+    return startCall(l[0]);
+  }
   if (t.dataset.tab) return go({tab: t.dataset.tab, topic: 0});
   if (t.dataset.topic != null) return go({topic: +t.dataset.topic});
   if (t.dataset.q != null) return go({sel: +t.dataset.q});
+  if (t.dataset.pr != null) return go({sel: +t.dataset.pr});
   if (t.dataset.tr != null){
     const o = IDEAS.start.replies[+t.dataset.tr], tp = startTopics(S.tab || "own")[S.topic || 0];
     const reply = o.more && tp && tp.more ? `«${tp.more}»` : o.more ? "«А у вас такое бывает?»" : o.reply;
@@ -627,7 +843,7 @@ document.addEventListener("click", e => {
   if (a === "toSwitch") return go({step: 8, sel: null});
   if (a === "toClose") return go({step: 7, sel: null});
   if (a === "toNfc"){store.set("last", {mode: "nfc", niche: n.id}); return go({mode: "nfc", step: 4, sel: null, carry: null})}
-  if (a === "restart") {const d = dayGet(); d.calls++; daySet(d); S.card = {city: (S.card && S.card.city) || "Пермь"}; S.crm = {}} 
+  if (a === "restart") {dayAdd("calls"); S.card = {city: (S.card && S.card.city) || "Пермь"}; S.crm = {}} 
   if (a === "restart") return go({carry: null, step: 0, sel: null, tab: "own", topic: 0, callId: Date.now(), refd: false, b: 1, bsel: null, ssel: null, picks: [], log: []});
   if (a === "copyRow") return navigator.clipboard.writeText(crmRow()).then(() => toast("Строка скопирована — вставьте на лист «Учёт клиентов»"), () => toast("Не получилось скопировать"));
   if (a === "copy" || a === "copyMsg"){
@@ -644,14 +860,25 @@ document.addEventListener("input", e => {
   if (id === "lAns"){
     const all = store.get("learn", []); let x = all.find(y => y.id === S.callId);
     if (!x) all.push(x = {id: S.callId, niche: S.niche, a: {}});
-    x.name = (S.card && S.card.name) || ""; x.a[S.sel] = v; store.set("learn", all);
+    x.name = (S.card && S.card.name) || ""; x.pid = S.card && S.card.pid; x.a[S.sel] = v; store.set("learn", all);
   }
   if (id === "cName" || id === "cPhone" || id === "cCity" || id === "cOwner"){S.card = Object.assign({}, S.card, {[{cName: "name", cPhone: "phone", cCity: "city", cOwner: "owner"}[id]]: v});
+    const cp = S.card.pid && findPlace(S.card.pid); if (cp){cp[{cName: "name", cPhone: "phone", cCity: "city", cOwner: "owner"}[id]] = v; basesSave()}
     if (id === "cName" || id === "cOwner") refreshMain()}
+  if (id === "rContact" || id === "rNext" || id === "rNote"){
+    const p = callPlace(); if (!p){e.target.value = ""; return}
+    p[{rContact: "contact", rNext: "next", rNote: "note"}[id]] = v; const lg = (p.log || []).find(x => x.c === S.callId); if (lg && id === "rNote") lg.t = lg.t.replace(/ \(.*$/, "") + (v ? " (" + v + ")" : ""); basesSave();
+    if (id === "rNext"){S.crm = Object.assign({}, S.crm, {date: v}); if ($("#crmDate")){$("#crmDate").value = v; $("#aMsg").innerHTML = fmt(afterMsg())}}
+  }
+  if (id === "crmDate" && S.card.pid){const p = findPlace(S.card.pid); if (p){p.next = v; basesSave(); if ($("#rNext")) $("#rNext").value = v}}
   if (id === "crmNext" || id === "crmDate") S.crm = Object.assign({}, S.crm, {[id === "crmNext" ? "next" : "date"]: v});
   if ((id === "crmNext" || id === "crmDate") && $("#aMsg")) $("#aMsg").innerHTML = fmt(afterMsg());
 });
-document.addEventListener("change", e => {if (e.target.id === "crmMood") S.crm = Object.assign({}, S.crm, {mood: e.target.value})});
+document.addEventListener("change", e => {
+  if (e.target.id === "bFile" && e.target.files[0]) readFile(e.target.files[0]);
+  if (e.target.dataset.sheet){IMP.name = $("#bName").value; IMP.niche = $("#bNiche").value; IMP.sheets[+e.target.dataset.sheet].on = e.target.checked; render()}
+  if (e.target.dataset.p === "niche" && S.screen === "base" && P.id) render();
+  if (e.target.id === "crmMood") S.crm = Object.assign({}, S.crm, {mood: e.target.value})});
 document.addEventListener("keydown", e => {if (e.key === "Escape") closeDrawer()});
 
 
