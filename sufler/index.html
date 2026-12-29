@@ -101,6 +101,15 @@ table.pr td,table.pr th{text-align:left;padding:10px 6px;border-top:1px solid va
 table.pr th{font-weight:600;border-top:0;color:var(--muted)}
 table.pr td.n{white-space:nowrap;font-weight:600}
 .drawer table.pr td.n{white-space:normal}
+.fld textarea{font:16px/1.4 var(--bfont);min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 10px;width:100%;resize:vertical}
+.sec{margin-top:16px}.sec h2{margin:0 0 10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.srow{border-top:1px solid var(--line);padding:12px 0}.srow b{display:block;margin-bottom:8px;font-size:15px}
+.total{font:600 24px/1.3 var(--hfont);margin:14px 0 4px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.place{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.place b{flex:1 1 180px}
+.opts.tight{margin-top:10px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
 .badge{display:inline-block;font-size:12px;line-height:1.3;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted);margin-top:6px;width:max-content}
 .fld{display:grid;gap:4px;font-size:13px;color:var(--muted);margin:0 0 10px}
 .fld input,.fld select{font:16px var(--bfont);min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;width:100%}
@@ -146,6 +155,7 @@ details.side p{white-space:pre-line;font-size:14px;color:var(--muted)}
 <header>
   <button class="brand" id="home">Суфлёр звонков</button>
   <button class="btn ghost" id="bDay" title="План на день">Сегодня</button>
+  <button class="btn ghost" id="bBase">База</button>
   <button class="btn ghost" id="bMemo">Памятка</button>
   <button class="btn ghost" id="bMsg">Сообщения</button>
   <button class="btn ghost" id="bObj" hidden>Возражения</button>
@@ -160,9 +170,9 @@ details.side p{white-space:pre-line;font-size:14px;color:var(--muted)}
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = s => {let t = String(s ?? ""); const nm = (S && S.card && S.card.name) || ""; if (nm) t = t.replace(/\[(название|Название|Имя)\]/g, nm); return esc(t).replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>')};
+const fmt = s => {let t = String(s ?? ""); const nm = (S && S.card && S.card.name) || "", ow = (S && S.card && S.card.owner) || ""; if (ow) t = t.replace(/\[Имя\]/g, () => ow); if (nm) t = t.replace(/\[(название|Название|Имя)\]/g, nm); return esc(t).replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>')};
 const store = {get(k, d){try{const v = localStorage.getItem(k); return v ? JSON.parse(v) : d}catch(e){return d}}, set(k, v){try{localStorage.setItem(k, JSON.stringify(v)); return true}catch(e){return false}}};
-let DATA = null;
+let DATA = null, IDEAS = null;
 let S = {screen: "home"};
 
 /* ---------- Дизайн ---------- */
@@ -255,7 +265,7 @@ function objHtml(list){return list.map(o => `<details class="ob"><summary>«${es
 function openObjections(){
   if (S.mode === "nfc") return drawer("Возражения", objHtml(DATA.nfc.objections));
   const n = niche();
-  drawer("Возражения", (n && n.objections.length ? `<h3>${esc(n.title)}</h3>` + objHtml(n.objections) + "<br><h3>Общие</h3>" : "") + objHtml(DATA.site.objections));
+  drawer("Возражения", (n && n.objections.length ? `<h3>${esc(n.title)}</h3>` + objHtml(n.objections) + "<br><h3>Общие</h3>" : "") + objHtml([...IDEAS.objections, ...DATA.site.objections]) + `<p style="margin-top:16px"><button class="btn" data-objok>Получилось ответить, +1</button></p>`);
 }
 function priceTable(keys){
   const ps = DATA.site.prices; const rows = (keys && keys.length ? keys.map(k => ps[k]).filter(Boolean) : ps);
@@ -270,23 +280,28 @@ function stageBar(i, n){return `<div class="steps">${Array.from({length: n}, (_,
 
 function openMemo(){
   const r = (S.mode === "nfc" ? DATA.nfc.rules : DATA.site.rules) || [];
-  drawer("Памятка", `<ul class="plain">${DATA.site.rules.map(t => `<li style="margin:8px 0">${esc(t.replace(/^\d+\.\s*/, ""))}</li>`).join("")}</ul>`);
+  drawer("Памятка", IDEAS.memo.map(([t, l]) => `<h3>${esc(t)}</h3><ul class="plain">${l.map(x => `<li style="margin:8px 0">${esc(x)}</li>`).join("")}</ul>`).join("") + `<h3>Правила</h3><ul class="plain">${DATA.site.rules.map(t => `<li style="margin:8px 0">${esc(t.replace(/^\d+\.\s*/, ""))}</li>`).join("")}</ul>`);
 }
 function openMessages(){
   const nm = (S.card && S.card.name) || "";
-  drawer("Сообщения и дожим", `<label class="fld">Название бизнеса<input id="mName" value="${esc(nm)}" placeholder="подставится в текст"></label>` +
+  drawer("Сообщения и дожим", `<ul class="plain" style="margin-bottom:16px">${IDEAS.messages.map(t => `<li>${esc(t)}</li>`).join("")}</ul><label class="fld">Название бизнеса<input id="mName" value="${esc(nm)}" placeholder="подставится в текст"></label>` +
     DATA.site.messages.map((m, i) => `<div class="msg"><b>${esc(m.when)}</b><p>${fmt(m.text)}</p>${/^«/.test(m.text) ? `<button class="btn" data-copym="${i}">Скопировать</button>` : ""}</div>`).join(""));
   const inp = $("#mName"); inp.oninput = () => {S.card = Object.assign({}, S.card, {name: inp.value}); const v = inp.value; openMessages(); const x = $("#mName"); x.focus(); x.setSelectionRange(v.length, v.length)};
 }
 const today = () => new Date().toISOString().slice(0, 10);
-function dayGet(){const d = store.get("day", {}); return d.date === today() ? d : {date: today(), calls: 0, msgs: 0}}
+function dayGet(){const d = store.get("day", {}); return d.date === today() ? d : {date: today(), calls: 0, msgs: 0, refs: 0, objs: 0, prev: d.calls || d.prev || 0}}
+function dayAdd(k){const d = dayGet(); d[k] = (d[k] || 0) + 1; daySet(d)}
 function daySet(d){store.set("day", d); dayChip()}
 function dayChip(){const d = dayGet(); $("#bDay").textContent = `Сегодня: ${d.calls} / 35 · ${d.msgs} / 15`}
 function openDay(){
   const d = dayGet(), bar = (v, g) => `<div class="bar"><i style="width:${Math.min(100, v / g * 100)}%"></i></div>`;
   drawer("План на день", `<p class="muted">20–60 касаний в день, например 35 звонков и 15 сообщений. Не делайте выводов после первых 10–15 контактов: результат обычно появляется ближе к 40–50.</p>
+    <ul class="plain">${IDEAS.day.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <p><b>${d.calls < 5 ? `Разминка: ${d.calls} из 5` : "Разминка пройдена"}</b>${d.prev ? `. В прошлый раз было ${d.prev} зв., сегодня сделайте на один больше: ${d.prev + 1}` : ""}</p>
     <h3>Звонки</h3><div class="ctr"><button class="btn" data-day="calls:-1">−</button><span class="n">${d.calls}</span><button class="btn" data-day="calls:1">+</button><span class="muted">из 35</span></div>${bar(d.calls, 35)}
     <h3>Сообщения</h3><div class="ctr"><button class="btn" data-day="msgs:-1">−</button><span class="n">${d.msgs}</span><button class="btn" data-day="msgs:1">+</button><span class="muted">из 15</span></div>${bar(d.msgs, 15)}
+    <h3>Отказы</h3><div class="ctr"><button class="btn" data-day="refs:-1">−</button><span class="n">${d.refs || 0}</span><button class="btn" data-day="refs:1">+</button><span class="muted">это нормально, их тоже считаем</span></div>
+    <h3>Возражения, на которые ответил</h3><div class="ctr"><button class="btn" data-day="objs:-1">−</button><span class="n">${d.objs || 0}</span><button class="btn" data-day="objs:1">+</button></div>
     <p class="muted">Звонок засчитывается сам, когда вы выбираете нишу или жмёте «Новый звонок». Сообщения добавляйте кнопкой «+». Счётчик обнуляется каждый день.</p>`);
 }
 function crmRow(){
@@ -299,12 +314,72 @@ function crmRow(){
 function vHome(){
   return `<h1>Что продаём?</h1><p class="lead">Выберите продукт, потом нишу. Дальше суфлёр ведёт по звонку: что сказать, что ответил клиент, что предложить.</p>
   <div class="tiles"><button class="tile" data-m="site"><b>Сайты и боты</b><span>${DATA.site.niches.length} ниш · визитка, сайт с записью, Telegram-боты, ИИ-ассистент</span></button>
-  <button class="tile" data-m="nfc"><b>NFC-метки для отзывов</b><span>${DATA.nfc.niches.length} ниш · звонок сразу администратору</span></button></div>`;
+  <button class="tile" data-m="nfc"><b>NFC-метки для отзывов</b><span>${DATA.nfc.niches.length} ниш · звонок сразу администратору</span></button>
+  <button class="tile" data-goto="base"><b>Подготовка к звонку</b><span>Почистить базу, поставить баллы, собрать карточку места</span></button></div>`;
 }
 function vNiche(){
   const list = S.mode === "site" ? DATA.site.niches : DATA.nfc.niches;
   return `<h1>${S.mode === "site" ? "Сайты и боты" : "NFC-метки"}</h1><p class="lead">Какой нише звоним?</p>
   <div class="tiles small">${list.map(n => `<button class="tile" data-n="${esc(n.id)}"><b>${esc(n.title.replace(/:.*/, ""))}</b>${S.mode === "nfc" ? `<span>${esc((n.title.split(":")[1] || "").trim())}</span>` : ""}${S.mode === "site" && (n.intro || []).join(" ").includes("Перегретая") ? '<span class="badge">перегретая ниша</span>' : ""}</button>`).join("")}</div>`;
+}
+
+/* ---------- Подготовка: чистка базы, баллы, карточка места (тексты в ideas.json) ---------- */
+let P = store.get("prep", {});
+const saveP = () => store.set("prep", P);
+const scoreOf = p => (p.sc || []).reduce((a, x) => a + (x || 0), 0);
+const scoreDone = p => (p.sc || []).filter(x => x != null).length;
+const levelOf = p => (p.rm || []).some(Boolean) ? "Убрать из списка" : scoreDone(p) < IDEAS.base.score.length ? "Поставлены не все баллы" : IDEAS.base.levels.find(l => scoreOf(p) >= l[0])[1];
+const PF = [["name","Название"],["city","Город"],["phone","Рабочий телефон"],["owner","Имя владельца"],["link","Ссылки на 2ГИС и ВК"],["sells","Что продаёт дороже всего"],["complaints","На что жалуются в отзывах"],["happened","Что у него случилось"],["topic","Какой темой начну (фраза после «я делаю сайты»)"],["question","Какой вопрос задам"],["offer","Что предложу, если будет интерес"]];
+const promptText = () => IDEAS.base.prompt.replace("[название]", () => P.name || "[название]").replace("[город]", () => P.city || "[город]").replace("[ссылка на 2ГИС и ВК]", () => P.link || "[ссылка на 2ГИС и ВК]");
+function scoreText(){return `${scoreOf(P)} из ${IDEAS.base.score.length * 2} · ${levelOf(P)}`}
+function vBase(){
+  const B = IDEAS.base, list = store.get("places", []).slice().sort((a, b) => scoreOf(b) - scoreOf(a));
+  return `<h1>Подготовка к звонку</h1><p class="lead">Сначала чистим базу и узнаём о месте побольше, потом звоним с темой, которая важна этому бизнесу.</p>
+  ${list.length ? `<div class="card sec"><h2>Мои места</h2>${list.map(p => `<div class="place"><b>${esc(p.name)}</b><span>${scoreOf(p)} · ${esc(levelOf(p))}</span><button class="btn" data-pload="${p.id}">Открыть</button><button class="btn" data-pdel="${p.id}">Удалить</button></div>`).join("")}<p class="muted">Список хранится только в этом браузере.</p></div>` : ""}
+  <div class="card sec"><h2>1. Сразу убрать</h2><p class="hint">Подходит хоть один пункт — не звоним.</p>${B.remove.map((t, i) => `<label class="chk"><input type="checkbox" data-rm="${i}" ${(P.rm || [])[i] ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>
+  <div class="card sec"><h2>2. Поставить баллы</h2>${B.score.map(([t, o], i) => `<div class="srow"><b>${esc(t)}</b><div class="seg">${o.map((x, k) => `<button data-sc="${i}:${k}" class="${(P.sc || [])[i] === k ? "on" : ""}">${k} · ${esc(x)}</button>`).join("")}</div></div>`).join("")}<p class="total" id="pTotal">${esc(scoreText())}</p><p class="muted">9–12: звоним первыми. 6–8: сначала узнаём больше. До 5: пока не звоним. ${esc(B.note)}</p></div>
+  <div class="card sec"><h2>3. Узнать о месте, 5–10 минут</h2><table class="pr"><tr><th>Где смотреть</th><th>Что искать</th></tr>${B.where.map(w => `<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td></tr>`).join("")}</table><p class="muted">${esc(B.limit)}</p></div>
+  <div class="card sec"><h2>4. Карточка места</h2><div class="two"><label class="fld">Ниша<select data-p="niche"><option value="">выберите</option>${DATA.site.niches.map(n => `<option ${P.niche === n.id ? "selected" : ""}>${esc(n.id)}</option>`).join("")}</select></label>${PF.map(([k, t]) => `<label class="fld">${t}<input data-p="${k}" value="${esc(P[k] || "")}"></label>`).join("")}</div>
+    <div class="nav"><button class="btn" data-pact="clear">Новая карточка</button><span class="sp"></span><button class="btn" data-pact="save">Сохранить место</button><button class="btn pri" data-pact="call">Начать звонок</button></div></div>
+  <div class="card sec"><h2>5. Запрос для Claude</h2><p class="hint" id="pPrompt">${esc(promptText())}</p><button class="btn" data-pact="prompt">Скопировать запрос</button><p class="muted">Название, город и ссылки подставятся из карточки. Факты перед звонком перепроверьте.</p></div>`;
+}
+/* ---------- Начало с темы и вопросы после отказа ---------- */
+function startTopics(tab){
+  const n = niche(), st = IDEAS.start;
+  if (tab === "own") return [...(S.card && S.card.topic ? [{title: "Моя тема из карточки", say: `«Здравствуйте! Меня зовут Степан, я делаю сайты. ${S.card.topic.replace(/[«»]/g, "")}»`}] : []), ...st.own];
+  if (tab === "news") return st.news.filter(t => !t.who || t.who.includes(n.id)).map(t => Object.assign({}, t, {say: `«Здравствуйте! Меня зовут Степан, я делаю сайты. ${t.say.replace("[сфере]", n.id === "Детейлинг" ? "детейлинге" : "вашей сфере").replace("У вас в вашей сфере", "В вашей сфере")}»`}));
+  return [];
+}
+function startHtml(n, nav){
+  const st = IDEAS.start, tab = S.tab || "own", list = startTopics(tab), t = list[S.topic || 0] || list[0];
+  const hints = t ? [t.check && "Проверьте перед звонком: " + t.check, t.only, t.leads && "Куда ведёт: " + t.leads + ".", t.src && "Откуда: " + t.src].filter(Boolean) : [];
+  return `<p class="stage">1. Начало · ${t ? "одна тема, вопрос, пауза" : "до 15 секунд"}</p>
+    <div class="seg">${[["own","У них"],["news","Новость"],["std","Обычное"]].map(([k, x]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${x}</button>`).join("")}</div>
+    ${t ? `<div class="opts tight">${list.map((x, i) => `<button class="opt ${x === t ? "sel" : ""}" data-topic="${i}">${esc(x.title)}</button>`).join("")}</div>` : ""}
+    <p class="say" style="margin-top:20px">${fmt(t ? t.say : n.open.say)}</p>
+    ${t ? `<p class="hint">${esc([st.rule, ...hints].join("\n"))}</p>` : ""}<p class="hint">Что ответили?</p>
+    <div class="opts">${t ? st.replies.map((o, i) => `<button class="opt" data-tr="${i}">${esc(o.label)}</button>`).join("") : ""}${n.open.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.label)}</button>`).join("")}<button class="opt" data-a="learn">Владелец отказал</button></div>
+    <p class="hint" style="margin-top:18px">${esc((t ? st.warn + "\n" : "") + st.name)}</p>${nav(false)}`;
+}
+function learnRow(){return store.get("learn", []).find(x => x.id === S.callId) || {a: {}}}
+function learnHtml(n){
+  const L = IDEAS.learn, a = learnRow().a, q = S.sel != null ? L.qs[S.sel] : null;
+  const say = L.say.replace("[такому бизнесу, как ваш]", n.id === "Детейлинг" ? "детейлингу" : "такому бизнесу, как ваш");
+  return `<p class="stage">Не хочет покупать · узнаём, что нужно бизнесу</p><p class="say">${fmt(say)}</p><p class="hint">${esc(L.rule)}</p>
+    <div class="opts">${L.qs.map((x, i) => `<button class="opt ${S.sel === i ? "sel" : ""}" data-q="${i}">${a[i] ? "✓ " : ""}${esc(x[0])}</button>`).join("")}</div>
+    ${q ? `<div class="reply">«${esc(q[1])}»<small>Что это даёт: ${esc(q[2].charAt(0).toLowerCase() + q[2].slice(1))}.</small></div><label class="fld" style="margin-top:12px">Ответ его словами<textarea id="lAns">${esc(a[S.sel] || "")}</textarea></label>` : ""}
+    <div class="reply">В конце:\n${fmt(L.end)}<small>${esc("Сказал «да»: " + L.yes + "\nСказал «нет»: " + L.no)}</small></div>
+    <div class="nav"><button class="btn" data-a="toClose">Назад к закрытию</button><span class="sp"></span><button class="btn" data-lall>Все ответы</button><button class="btn pri" data-a="restart">Новый звонок</button></div>`;
+}
+function learnText(all){return IDEAS.learn.qs.map((q, i) => {const l = all.filter(x => x.a[i]); return l.length ? q[1] + "\n" + l.map(x => `— ${x.a[i]} (${[x.name, x.niche].filter(Boolean).join(", ")})`).join("\n") : ""}).filter(Boolean).join("\n\n")}
+function openLearn(){
+  const all = store.get("learn", []).filter(x => Object.values(x.a).some(Boolean));
+  drawer("Что узнал от бизнеса", `<p class="muted">Разговоров с ответами: ${all.length}. После 10 посмотрите, что повторяется у трёх и больше: это готовая тема для следующих звонков.</p>
+    ${all.length ? `<p class="hint">${esc(learnText(all))}</p><button class="btn" data-lcopy>Скопировать всё</button><p class="muted">Ответы хранятся только в этом браузере.</p>` : "<p>Пока пусто.</p>"}`);
+}
+function afterMsg(){
+  const c = S.card || {}, cr = S.crm || {}, day = cr.date ? new Date(cr.date + "T12:00").toLocaleDateString("ru-RU", {day: "numeric", month: "long"}) : "[день]";
+  return `${c.owner ? c.owner + ", здравствуйте" : "Здравствуйте"}! Это Степан, спасибо за разговор. Как договорились: ${cr.next || "[что пришлю]"}. Созвонимся ${day}.`;
 }
 
 /* Сайт: шаги звонка */
@@ -315,8 +390,9 @@ function siteStep(){
   const reply = o => o ? `<div class="reply">${fmt(o.reply)}${o.extra && o.extra.length ? `<small>${esc(o.extra.join("\n"))}</small>` : ""}</div>` : "";
   let h = "";
   if (st === 0){
-    const o = n.open.opts[S.sel];
-    h = `<p class="stage">1. Открытие · до 15 секунд</p><p class="say">${fmt(n.open.say)}</p><p class="hint">Что ответили?</p>${optsHtml(n.open.opts, S.sel)}${reply(o)}${nav(false)}`;
+    h = startHtml(n, nav);
+  } else if (st === 9){
+    h = learnHtml(n);
   } else if (st === 1){
     const o = n.hook.opts[S.sel];
     h = `<p class="stage">2. Зацепка · только то, что есть в карточке</p><p class="say">${fmt(n.hook.say)}</p><p class="hint">${esc(n.hook.hint.join("\n"))}</p><p class="hint">Что у них вместо сайта?</p>${optsHtml(n.hook.opts, S.sel)}${reply(o)}${nav()}`;
@@ -358,7 +434,7 @@ function siteStep(){
     const sw = n.nfcSwitch, o = sw.opts[S.sel], hasNfc = DATA.nfc.niches.some(x => x.id === n.id);
     h = `<p class="stage">Сайт не нужен · мягкий переход на NFC-метку</p><p class="say">${fmt(sw.say)}</p><p class="hint">Что ответили?</p>${optsHtml(sw.opts, S.sel)}${reply(o)}
       ${sw.hint.length ? `<p class="hint" style="margin-top:14px">${esc(sw.hint.join("\n"))}</p>` : ""}
-      <div class="nav"><button class="btn" data-a="toClose">Назад к закрытию</button><span class="sp"></span>${hasNfc ? '<button class="btn pri" data-a="toNfc">Открыть NFC-скрипт</button>' : ""}<button class="btn" data-a="restart">Новый звонок</button></div>`;
+      <div class="nav"><button class="btn" data-a="toClose">Назад к закрытию</button><span class="sp"></span><button class="btn" data-a="learn">Не хочет ничего → узнаём</button>${hasNfc ? '<button class="btn pri" data-a="toNfc">Открыть NFC-скрипт</button>' : ""}<button class="btn" data-a="restart">Новый звонок</button></div>`;
   } else {
     const o = n.close.opts[S.sel];
     h = `<p class="stage">8. Закрытие · конкретная договорённость</p><p class="say">${fmt(n.close.say)}</p><p class="hint">Чем закончилось?</p>${optsHtml(n.close.opts, S.sel)}${reply(o)}
@@ -366,7 +442,8 @@ function siteStep(){
         <label class="fld">Настрой<select id="crmMood">${["", "холодный", "тёплый", "горячий", "отказ"].map(x => `<option ${S.crm && S.crm.mood === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
         <label class="fld">Следующий шаг<input id="crmNext" value="${esc((S.crm && S.crm.next) || "")}" placeholder="прислать демо"></label>
         <label class="fld">Когда<input id="crmDate" type="date" value="${esc((S.crm && S.crm.date) || "")}"></label></div>
-      <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span>${n.nfcSwitch ? '<button class="btn" data-a="toSwitch">Сайт не нужен → NFC-метка</button>' : ""}<button class="btn" data-a="copyRow">Скопировать строку для учёта</button><button class="btn" data-a="copy">Скопировать итог звонка</button><button class="btn pri" data-a="restart">Новый звонок</button></div>`;
+      <div class="reply"><small style="margin:0 0 6px">Сразу после звонка отправьте сообщение${S.card && S.card.owner ? "" : ". В конце разговора повторите имя человека"}:</small><span id="aMsg">${fmt(afterMsg())}</span><small><button class="btn" data-a="copyAfter">Скопировать сообщение</button></small></div>
+      <div class="nav"><button class="btn" data-a="back">Назад</button><span class="sp"></span>${n.nfcSwitch ? '<button class="btn" data-a="toSwitch">Сайт не нужен → NFC-метка</button>' : ""}<button class="btn" data-a="learn">Не хочет покупать → узнаём</button><button class="btn" data-a="copyRow">Скопировать строку для учёта</button><button class="btn" data-a="copy">Скопировать итог звонка</button><button class="btn pri" data-a="restart">Новый звонок</button></div>`;
   }
   return h;
 }
@@ -405,8 +482,10 @@ function sideHtml(){
   const about = (n.intro || []).join("\n");
   return `<div class="card"><h3>Кому звоним</h3>
       <label class="fld">Название<input id="cName" value="${esc(c.name || "")}" placeholder="подставится в реплики"></label>
+      <label class="fld">Имя владельца<input id="cOwner" value="${esc(c.owner || "")}" placeholder="спросите в начале"></label>
       <label class="fld">Телефон<input id="cPhone" value="${esc(c.phone || "")}" inputmode="tel"></label>
       <label class="fld">Город<input id="cCity" value="${esc(c.city || "Пермь")}"></label></div>
+    ${PF.slice(5).some(([k]) => c[k]) ? `<div class="card" style="margin-top:12px"><h3>Что знаем о месте</h3><ul class="plain">${PF.slice(5).filter(([k]) => c[k]).map(([k, t]) => `<li><b>${esc(t.replace(/ \(.*/, ""))}:</b> ${esc(c[k])}</li>`).join("")}</ul></div>` : ""}
     <div class="card" style="margin-top:12px"><h3>Ход звонка</h3>${log}${picks}</div>
     ${about ? `<div class="card" style="margin-top:12px"><details class="side"><summary>О нише и признаки хорошего клиента</summary><p>${esc(about)}</p></details></div>` : ""}`;
 }
@@ -419,6 +498,7 @@ function render(){
   const key = [S.screen, S.mode, S.niche, S.step, S.b].join("|"); const fresh = key !== render.k; render.k = key;
   v.classList.remove("rise"); if (fresh){void v.offsetWidth; v.classList.add("rise")}
   if (S.screen === "home") v.innerHTML = vHome();
+  else if (S.screen === "base") v.innerHTML = vBase();
   else if (S.screen === "niche") v.innerHTML = vNiche();
   else {
     const n = niche(); const total = S.mode === "site" ? SITE_STEPS.length : DATA.nfc.steps.length;
@@ -437,6 +517,7 @@ function curOpts(){
 function pickOpt(i){
   const o = curOpts()[i]; if (!o) return;
   const last = S.mode === "site" ? 7 : DATA.nfc.steps.length - 1;
+  if (S.step >= last && S.mode === "site" && o.label === "Отказ") countRefusal();
   if (S.step >= last) return go({sel: i});                          // закрытие и переход на NFC: ответ на месте
   const r = o.reply || "";
   const m = r.match(/этап\s*(\d)/);
@@ -454,24 +535,60 @@ function pickOpt(i){
   if (S.mode === "site" && S.step === 1) to = 2;
   return go({step: to, sel: null, carry, b: S.mode === "site" && to === 3 ? 1 : S.b});
 }
+function copyText(x){return navigator.clipboard.writeText(x).then(() => toast("Скопировано"), () => toast("Не получилось скопировать"))}
+const newCall = card => ({screen: "call", mode: "site", card, crm: {}, carry: null, step: 0, sel: null, tab: "own", topic: 0, b: 1, bsel: null, ssel: null, picks: [], log: [], callId: Date.now(), refd: false});
+function baseClick(t){
+  const d = t.dataset;
+  if (d.sc){
+    const [i, k] = d.sc.split(":").map(Number); P.sc = P.sc || Array(IDEAS.base.score.length).fill(null); P.sc[i] = P.sc[i] === k ? null : k; saveP();
+    t.parentElement.querySelectorAll("button").forEach((x, j) => x.classList.toggle("on", P.sc[i] === j)); $("#pTotal").textContent = scoreText(); return;
+  }
+  if (d.pload){P = Object.assign({}, store.get("places", []).find(p => String(p.id) === d.pload)); saveP(); return go({})}
+  if (d.pdel){const p = store.get("places", []).find(x => String(x.id) === d.pdel); store.set("places", store.get("places", []).filter(x => x !== p && String(x.id) !== d.pdel)); return render()}
+  if (d.pact === "clear"){P = {}; saveP(); return go({})}
+  if (d.pact === "prompt") return copyText(promptText());
+  if (d.pact === "save"){
+    if (!P.name) return toast("Впишите название места");
+    P.id = P.id || Date.now(); saveP(); store.set("places", [...store.get("places", []).filter(x => x.id !== P.id), P]); toast("Место сохранено"); return render();
+  }
+  if (d.pact === "call"){
+    if (!P.niche) return toast("Выберите нишу в карточке");
+    dayAdd("calls"); return go(Object.assign(newCall(Object.assign({}, P, {city: P.city || "Пермь"})), {niche: P.niche}));
+  }
+}
+function countRefusal(){if (!S.refd){S.refd = true; dayAdd("refs")}}
 /* ---------- Клики ---------- */
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.id === "home") return go({screen: "home"});
+  if (t.id === "bBase" || t.dataset.goto === "base") return go({screen: "base"});
+  if (t.dataset.lall != null) return openLearn();
+  if (t.dataset.lcopy != null) return copyText(learnText(store.get("learn", [])));
+  if (t.dataset.objok != null){dayAdd("objs"); return toast("Записал: ответил на возражение")}
+  if (S.screen === "base" && !t.closest("header")) return baseClick(t);
   if (t.id === "bSet") return openSettings();
   if (t.id === "bMemo") return openMemo();
   if (t.id === "bMsg") return openMessages();
   if (t.id === "bDay") return openDay();
-  if (t.dataset.day){const [k, v] = t.dataset.day.split(":"); const d = dayGet(); d[k] = Math.max(0, d[k] + +v); daySet(d); return openDay()}
+  if (t.dataset.day){const [k, v] = t.dataset.day.split(":"); const d = dayGet(); d[k] = Math.max(0, (d[k] || 0) + +v); daySet(d); return openDay()}
   if (t.dataset.copym != null){const m = DATA.site.messages[+t.dataset.copym]; const nm = (S.card && S.card.name) || ""; const txt = nm ? m.text.replace(/\[(Название|название)\]/g, nm) : m.text;
     return navigator.clipboard.writeText(txt).then(() => {const d = dayGet(); d.msgs++; daySet(d); toast("Скопировано, +1 сообщение")}, () => toast("Не получилось скопировать"))}
   if (t.id === "bObj") return openObjections();
   if (t.id === "bPrice") return openPrices();
   if (t.id === "dClose") return closeDrawer();
   if (t.dataset.m) return go({screen: "niche", mode: t.dataset.m});
-  if (t.dataset.n) {store.set("last", {mode: S.mode, niche: t.dataset.n}); {const d = dayGet(); d.calls++; daySet(d)} return go({screen: "call", card: {city: "Пермь"}, crm: {}, carry: null, niche: t.dataset.n, step: 0, sel: null, b: 1, bsel: null, ssel: null, picks: [], log: []})}
+  if (t.dataset.n) {store.set("last", {mode: S.mode, niche: t.dataset.n}); {const d = dayGet(); d.calls++; daySet(d)} return go(Object.assign(newCall({city: "Пермь"}), {mode: S.mode, niche: t.dataset.n}))}
   if (S.screen !== "call") return;
   const n = niche();
+  if (t.dataset.tab) return go({tab: t.dataset.tab, topic: 0});
+  if (t.dataset.topic != null) return go({topic: +t.dataset.topic});
+  if (t.dataset.q != null) return go({sel: +t.dataset.q});
+  if (t.dataset.tr != null){
+    const o = IDEAS.start.replies[+t.dataset.tr], tp = startTopics(S.tab || "own")[S.topic || 0];
+    const reply = o.more && tp && tp.more ? `«${tp.more}»` : o.more ? "«А у вас такое бывает?»" : o.reply;
+    if (+t.dataset.tr === 2) return go({step: 3, sel: null, b: n.branches[0].n, bsel: null, ssel: null, carry: {label: o.label, reply: reply + "\n\nСначала 1–2 вопроса про ситуацию, слушайте:\n" + n.situation, extra: []}});
+    return go({step: 1, sel: null, carry: {label: o.label, reply, extra: []}});
+  }
   if (t.dataset.i != null) return pickOpt(+t.dataset.i);
   if (t.dataset.b != null){
     const b = n.branches.find(x => x.n === S.b); const o = b.opts[+t.dataset.b];
@@ -494,7 +611,9 @@ document.addEventListener("click", e => {
     return nextQ(n);
   }
   const a = t.dataset.a;
+  if (a === "copyAfter") return copyText(afterMsg());
   if (a && a !== "copy" && a !== "copyMsg") S.carry = null;
+  if (a === "learn"){countRefusal(); return go({step: 9, sel: null})}
   if (a === "next") return go({step: S.step + 1 + (S.mode === "site" && S.step === 6 ? 0 : 0), sel: null});
   if (a === "back"){
     if (S.mode === "site" && S.step === 3 && S.b > 1){const prev = Math.max(...n.branches.filter(x => x.n < S.b).map(x => x.n)); return go({b: prev, bsel: null, ssel: null})}
@@ -509,7 +628,7 @@ document.addEventListener("click", e => {
   if (a === "toClose") return go({step: 7, sel: null});
   if (a === "toNfc"){store.set("last", {mode: "nfc", niche: n.id}); return go({mode: "nfc", step: 4, sel: null, carry: null})}
   if (a === "restart") {const d = dayGet(); d.calls++; daySet(d); S.card = {city: (S.card && S.card.city) || "Пермь"}; S.crm = {}} 
-  if (a === "restart") return go({carry: null, step: 0, sel: null, b: 1, bsel: null, ssel: null, picks: [], log: []});
+  if (a === "restart") return go({carry: null, step: 0, sel: null, tab: "own", topic: 0, callId: Date.now(), refd: false, b: 1, bsel: null, ssel: null, picks: [], log: []});
   if (a === "copyRow") return navigator.clipboard.writeText(crmRow()).then(() => toast("Строка скопирована — вставьте на лист «Учёт клиентов»"), () => toast("Не получилось скопировать"));
   if (a === "copy" || a === "copyMsg"){
     let txt = DATA.nfc.message[0] || "";
@@ -520,9 +639,17 @@ document.addEventListener("click", e => {
 $("#shade").onclick = closeDrawer;
 document.addEventListener("input", e => {
   const id = e.target.id, v = e.target.value;
-  if (id === "cName" || id === "cPhone" || id === "cCity"){S.card = Object.assign({}, S.card, {[{cName: "name", cPhone: "phone", cCity: "city"}[id]]: v});
-    if (id === "cName") refreshMain()}
+  if (e.target.dataset.p){P[e.target.dataset.p] = v; saveP(); $("#pPrompt").textContent = promptText()}
+  if (e.target.dataset.rm){P.rm = P.rm || []; P.rm[+e.target.dataset.rm] = e.target.checked; saveP(); $("#pTotal").textContent = scoreText()}
+  if (id === "lAns"){
+    const all = store.get("learn", []); let x = all.find(y => y.id === S.callId);
+    if (!x) all.push(x = {id: S.callId, niche: S.niche, a: {}});
+    x.name = (S.card && S.card.name) || ""; x.a[S.sel] = v; store.set("learn", all);
+  }
+  if (id === "cName" || id === "cPhone" || id === "cCity" || id === "cOwner"){S.card = Object.assign({}, S.card, {[{cName: "name", cPhone: "phone", cCity: "city", cOwner: "owner"}[id]]: v});
+    if (id === "cName" || id === "cOwner") refreshMain()}
   if (id === "crmNext" || id === "crmDate") S.crm = Object.assign({}, S.crm, {[id === "crmNext" ? "next" : "date"]: v});
+  if ((id === "crmNext" || id === "crmDate") && $("#aMsg")) $("#aMsg").innerHTML = fmt(afterMsg());
 });
 document.addEventListener("change", e => {if (e.target.id === "crmMood") S.crm = Object.assign({}, S.crm, {mood: e.target.value})});
 document.addEventListener("keydown", e => {if (e.key === "Escape") closeDrawer()});
@@ -580,7 +707,7 @@ document.addEventListener("click", e => {
 
 applyDesign();
 dayChip();
-fetch("data.json").then(r => r.json()).then(d => {DATA = d; render()}).catch(() => {$("#view").innerHTML = '<p>Не удалось загрузить скрипты. Обновите страницу.</p>'});
+Promise.all(["data.json", "ideas.json"].map(u => fetch(u).then(r => r.json()))).then(([d, i]) => {DATA = d; IDEAS = i; render()}).catch(() => {$("#view").innerHTML = '<p>Не удалось загрузить скрипты. Обновите страницу.</p>'});
 }
 </script>
 </body>
